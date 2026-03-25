@@ -57,6 +57,13 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        sector: {
+          support: "hsl(var(--sector-support))",
+          government: "hsl(var(--sector-government))",
+          funders: "hsl(var(--sector-funders))",
+          enterprise: "hsl(var(--sector-enterprise))",
+          academia: "hsl(var(--sector-academia))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
