@@ -90,31 +90,68 @@ export const actors: Actor[] = [
 ];
 
 export const relationships: Relationship[] = [
+  // McConnell Foundation relationships
   { source: 'mcconnell', target: 'csi', type: 'funds' },
   { source: 'mcconnell', target: 'radius', type: 'funds' },
   { source: 'mcconnell', target: 'esplanade', type: 'funds' },
   { source: 'mcconnell', target: 'siscan', type: 'supports' },
+  { source: 'mcconnell', target: 'waterloo_sil', type: 'funds' },
+  { source: 'mcconnell', target: 'marsdd', type: 'partners' },
+  { source: 'mcconnell', target: 'plan_institute', type: 'partners' },
+  { source: 'mcconnell', target: 'sig_national', type: 'funds' },
+  { source: 'mcconnell', target: 'innoweave', type: 'funds' },
+  { source: 'mcconnell', target: 'mcgill_mcconnell', type: 'funds' },
+  { source: 'mcconnell', target: 'roots_empathy', type: 'funds' },
+  { source: 'mcconnell', target: 'jump_math', type: 'funds' },
+  { source: 'mcconnell', target: 'snap', type: 'funds' },
+  { source: 'mcconnell', target: 'winnipeg_boldness', type: 'funds' },
+  { source: 'mcconnell', target: 'community_forward', type: 'funds' },
+
+  // SiG partnership structure
+  { source: 'sig_national', target: 'marsdd', type: 'partners' },
+  { source: 'sig_national', target: 'waterloo_sil', type: 'partners' },
+  { source: 'sig_national', target: 'plan_institute', type: 'partners' },
+  { source: 'sig_national', target: 'socialfinance_ca', type: 'supports' },
+
+  // MaRS ecosystem
   { source: 'svx', target: 'marsdd', type: 'partners' },
+  { source: 'marsdd', target: 'bullfrog', type: 'supports' },
+  { source: 'marsdd', target: 'mars_solutions', type: 'supports' },
+  { source: 'ised', target: 'marsdd', type: 'funds' },
+
+  // Government relationships
   { source: 'esdc', target: 'siscan', type: 'governs' },
   { source: 'esdc', target: 'community_fdn', type: 'funds' },
-  { source: 'ised', target: 'marsdd', type: 'funds' },
   { source: 'ised', target: 'nrc', type: 'governs' },
-  { source: 'marsdd', target: 'bullfrog', type: 'supports' },
+  { source: 'bc_sei', target: 'radius', type: 'supports' },
+  { source: 'osie', target: 'cse', type: 'supports' },
+
+  // Academic partnerships
   { source: 'radius', target: 'sauder', type: 'partners' },
+  { source: 'waterloo_sil', target: 'mowat', type: 'partners' },
+  { source: 'munk', target: 'mowat', type: 'partners' },
+  { source: 'sauder', target: 'svx', type: 'partners' },
+  { source: 'nrc', target: 'waterloo_sil', type: 'funds' },
+  { source: 'waterloo_sil', target: 'banff_centre', type: 'partners' },
+  { source: 'waterloo_sil', target: 'tamarack', type: 'partners' },
+  { source: 'mcgill_mcconnell', target: 'waterloo_sil', type: 'supports' },
+
+  // Support org partnerships
   { source: 'csi', target: 'ses', type: 'partners' },
   { source: 'csi', target: 'cse', type: 'partners' },
   { source: 'esplanade', target: 'lufa', type: 'incubates' },
   { source: 'esplanade', target: 'eva', type: 'incubates' },
   { source: 'momentum', target: 'chefsbooth', type: 'supports' },
+  { source: 'tides', target: 'sig_national', type: 'supports' },
+  { source: 'plan_institute', target: 'roots_empathy', type: 'supports' },
+
+  // Funder relationships
   { source: 'bdc', target: 'lufa', type: 'funds' },
   { source: 'bdc', target: 'bullfrog', type: 'funds' },
   { source: 'community_fdn', target: 'hippy', type: 'funds' },
   { source: 'inspirit', target: 'csi', type: 'funds' },
   { source: 'rbc_future', target: 'esplanade', type: 'funds' },
-  { source: 'bc_sei', target: 'radius', type: 'supports' },
-  { source: 'osie', target: 'cse', type: 'supports' },
-  { source: 'waterloo_sil', target: 'mowat', type: 'partners' },
-  { source: 'munk', target: 'mowat', type: 'partners' },
-  { source: 'sauder', target: 'svx', type: 'partners' },
-  { source: 'nrc', target: 'waterloo_sil', type: 'funds' },
+  { source: 'suncor_fdn', target: 'banff_centre', type: 'funds' },
+  { source: 'suncor_fdn', target: 'efl', type: 'funds' },
+  { source: 'efl', target: 'tamarack', type: 'partners' },
 ];
