@@ -1,4 +1,4 @@
-import { X, ExternalLink, MapPin } from 'lucide-react';
+import { X, ExternalLink, MapPin, Calendar, Users, DollarSign, BookOpen } from 'lucide-react';
 import { type Actor, SECTOR_META, PROVINCE_LABELS, relationships, actors } from '@/data/ecosystem';
 
 interface Props {
@@ -14,6 +14,23 @@ const sectorTextClass: Record<string, string> = {
   academia: 'text-sector-academia',
 };
 
+const statusLabel: Record<string, { label: string; className: string }> = {
+  active: { label: 'Active', className: 'bg-emerald-500/20 text-emerald-400' },
+  inactive: { label: 'Inactive', className: 'bg-red-500/20 text-red-400' },
+  evolved: { label: 'Evolved', className: 'bg-amber-500/20 text-amber-400' },
+};
+
+const resourceLabels: Record<string, string> = {
+  funding: '💰 Funding',
+  programs: '🎯 Programs',
+  events: '📅 Events',
+  reports: '📄 Reports',
+  workspace: '🏢 Workspace',
+  advisory: '🤝 Advisory',
+  online_platform: '🌐 Platform',
+  curriculum: '📚 Curriculum',
+};
+
 export default function DetailPanel({ actor, onClose }: Props) {
   const connections = relationships.filter(r => r.source === actor.id || r.target === actor.id);
   const connectedActors = connections.map(r => {
@@ -23,12 +40,19 @@ export default function DetailPanel({ actor, onClose }: Props) {
   });
 
   return (
-    <div className="glass-panel p-5 space-y-4 animate-in slide-in-from-right-4 duration-300">
+    <div className="glass-panel p-5 space-y-4 animate-in slide-in-from-right-4 duration-300 max-h-[80vh] overflow-y-auto">
       <div className="flex items-start justify-between">
         <div className="space-y-1">
-          <span className={`font-mono text-[10px] uppercase tracking-[0.2em] ${sectorTextClass[actor.sector]}`}>
-            {SECTOR_META[actor.sector].label}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className={`font-mono text-[10px] uppercase tracking-[0.2em] ${sectorTextClass[actor.sector]}`}>
+              {SECTOR_META[actor.sector].label}
+            </span>
+            {actor.status && (
+              <span className={`font-mono text-[9px] px-1.5 py-0.5 rounded-full ${statusLabel[actor.status].className}`}>
+                {statusLabel[actor.status].label}
+              </span>
+            )}
+          </div>
           <h2 className="text-lg font-semibold text-foreground leading-tight">{actor.name}</h2>
         </div>
         <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors p-1">
@@ -36,13 +60,90 @@ export default function DetailPanel({ actor, onClose }: Props) {
         </button>
       </div>
 
-      <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
-        <MapPin size={12} />
-        <span>{actor.city}, {PROVINCE_LABELS[actor.province]}</span>
+      <div className="flex items-center gap-3 text-muted-foreground text-xs flex-wrap">
+        <span className="flex items-center gap-1">
+          <MapPin size={12} />
+          {actor.city}, {PROVINCE_LABELS[actor.province]}
+        </span>
+        {actor.founded && (
+          <span className="flex items-center gap-1">
+            <Calendar size={12} />
+            Est. {actor.founded}
+          </span>
+        )}
       </div>
 
       <p className="text-sm text-secondary-foreground leading-relaxed">{actor.description}</p>
 
+      {/* Focus Areas */}
+      {actor.focusAreas && actor.focusAreas.length > 0 && (
+        <div className="space-y-1.5">
+          <h3 className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Focus Areas</h3>
+          <div className="flex flex-wrap gap-1.5">
+            {actor.focusAreas.map(area => (
+              <span key={area} className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                {area}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Resources Available */}
+      {actor.resources && actor.resources.length > 0 && (
+        <div className="space-y-1.5">
+          <h3 className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-1">
+            <BookOpen size={10} /> Resources Available
+          </h3>
+          <div className="flex flex-wrap gap-1.5">
+            {actor.resources.map(r => (
+              <span key={r} className="text-[10px] px-2 py-0.5 rounded-full bg-secondary text-secondary-foreground">
+                {resourceLabels[r] || r}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Key People */}
+      {actor.keyPeople && actor.keyPeople.length > 0 && (
+        <div className="space-y-1.5">
+          <h3 className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-1">
+            <Users size={10} /> Key People
+          </h3>
+          <div className="space-y-1">
+            {actor.keyPeople.map(p => (
+              <div key={p.name} className="text-xs text-secondary-foreground">
+                <span className="text-foreground font-medium">{p.name}</span>
+                <span className="text-muted-foreground"> — {p.role}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Funding Info */}
+      {actor.fundingType && actor.fundingType.length > 0 && (
+        <div className="space-y-1.5">
+          <h3 className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-1">
+            <DollarSign size={10} /> Funding Model
+          </h3>
+          <div className="flex flex-wrap gap-1.5">
+            {actor.fundingType.map(f => (
+              <span key={f} className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-sector-funders/10 text-sector-funders capitalize">
+                {f.replace('_', ' ')}
+              </span>
+            ))}
+            {actor.budgetRange && (
+              <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                {actor.budgetRange === 'micro' ? '<$100K' : actor.budgetRange === 'small' ? '$100K–$1M' : actor.budgetRange === 'medium' ? '$1M–$10M' : '$10M+'}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Tags */}
       {actor.tags.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {actor.tags.map(tag => (
