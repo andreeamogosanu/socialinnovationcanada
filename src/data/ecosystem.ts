@@ -1,5 +1,8 @@
 export type SectorType = 'support' | 'government' | 'funders' | 'enterprise' | 'academia';
 export type Province = 'ON' | 'BC' | 'QC' | 'AB' | 'NS' | 'MB' | 'SK' | 'NB' | 'NL' | 'PE' | 'NT' | 'YT' | 'NU' | 'National';
+export type OrgStatus = 'active' | 'inactive' | 'evolved';
+export type ResourceType = 'funding' | 'programs' | 'events' | 'reports' | 'workspace' | 'advisory' | 'online_platform' | 'curriculum';
+export type FundingType = 'grants' | 'earned_revenue' | 'hybrid' | 'government' | 'corporate' | 'philanthropy' | 'investment';
 
 export interface Actor {
   id: string;
@@ -10,6 +13,15 @@ export interface Actor {
   description: string;
   url?: string;
   tags: string[];
+  // Extended fields
+  founded?: number;
+  status?: OrgStatus;
+  focusAreas?: string[];
+  fundingType?: FundingType[];
+  budgetRange?: 'micro' | 'small' | 'medium' | 'large';  // <100K, 100K-1M, 1M-10M, 10M+
+  keyPeople?: { name: string; role: string }[];
+  contact?: { email?: string; phone?: string; social?: string };
+  resources?: ResourceType[];
 }
 
 export interface Relationship {
