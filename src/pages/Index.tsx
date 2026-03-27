@@ -3,7 +3,7 @@ import { Search } from 'lucide-react';
 import EcosystemGraph from '@/components/EcosystemGraph';
 import FilterPanel from '@/components/FilterPanel';
 import DetailPanel from '@/components/DetailPanel';
-import { type Actor, type SectorType, actors, SECTOR_META } from '@/data/ecosystem';
+import { type Actor, type SectorType, type ResourceType, type TargetAudience, actors, SECTOR_META } from '@/data/ecosystem';
 
 const ALL_SECTORS: SectorType[] = ['support', 'government', 'funders', 'enterprise', 'academia'];
 
