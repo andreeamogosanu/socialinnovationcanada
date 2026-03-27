@@ -1,5 +1,5 @@
-import { X, ExternalLink, MapPin, Calendar, Users, DollarSign, BookOpen } from 'lucide-react';
-import { type Actor, SECTOR_META, PROVINCE_LABELS, relationships, actors } from '@/data/ecosystem';
+import { X, ExternalLink, MapPin, Calendar, Users, DollarSign, BookOpen, Target, Building } from 'lucide-react';
+import { type Actor, SECTOR_META, PROVINCE_LABELS, relationships, actors, TARGET_AUDIENCE_LABELS, ORG_TYPE_LABELS } from '@/data/ecosystem';
 
 interface Props {
   actor: Actor;
@@ -43,10 +43,15 @@ export default function DetailPanel({ actor, onClose }: Props) {
     <div className="glass-panel p-5 space-y-4 animate-in slide-in-from-right-4 duration-300 max-h-[80vh] overflow-y-auto">
       <div className="flex items-start justify-between">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <span className={`font-mono text-[10px] uppercase tracking-[0.2em] ${sectorTextClass[actor.sector]}`}>
               {SECTOR_META[actor.sector].label}
             </span>
+            {actor.orgType && actor.orgType !== 'organization' && (
+              <span className="font-mono text-[9px] px-1.5 py-0.5 rounded-full bg-primary/15 text-primary">
+                {ORG_TYPE_LABELS[actor.orgType]}
+              </span>
+            )}
             {actor.status && (
               <span className={`font-mono text-[9px] px-1.5 py-0.5 rounded-full ${statusLabel[actor.status].className}`}>
                 {statusLabel[actor.status].label}
@@ -75,6 +80,22 @@ export default function DetailPanel({ actor, onClose }: Props) {
 
       <p className="text-sm text-secondary-foreground leading-relaxed">{actor.description}</p>
 
+      {/* Target Audience */}
+      {actor.targetAudience && actor.targetAudience.length > 0 && (
+        <div className="space-y-1.5">
+          <h3 className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-1">
+            <Target size={10} /> Target Audience
+          </h3>
+          <div className="flex flex-wrap gap-1.5">
+            {actor.targetAudience.map(ta => (
+              <span key={ta} className="text-[10px] px-2 py-0.5 rounded-full bg-accent text-accent-foreground">
+                {TARGET_AUDIENCE_LABELS[ta]}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Focus Areas */}
       {actor.focusAreas && actor.focusAreas.length > 0 && (
         <div className="space-y-1.5">
@@ -89,18 +110,35 @@ export default function DetailPanel({ actor, onClose }: Props) {
         </div>
       )}
 
-      {/* Resources Available */}
+      {/* Resources Available — linked */}
       {actor.resources && actor.resources.length > 0 && (
         <div className="space-y-1.5">
           <h3 className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-1">
             <BookOpen size={10} /> Resources Available
           </h3>
           <div className="flex flex-wrap gap-1.5">
-            {actor.resources.map(r => (
-              <span key={r} className="text-[10px] px-2 py-0.5 rounded-full bg-secondary text-secondary-foreground">
-                {resourceLabels[r] || r}
-              </span>
-            ))}
+            {actor.resources.map(r => {
+              const link = actor.resourceLinks?.[r];
+              const label = resourceLabels[r] || r;
+              if (link) {
+                return (
+                  <a
+                    key={r}
+                    href={link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[10px] px-2 py-0.5 rounded-full bg-secondary text-primary hover:bg-primary/20 transition-colors inline-flex items-center gap-1"
+                  >
+                    {label} <ExternalLink size={8} />
+                  </a>
+                );
+              }
+              return (
+                <span key={r} className="text-[10px] px-2 py-0.5 rounded-full bg-secondary text-secondary-foreground">
+                  {label}
+                </span>
+              );
+            })}
           </div>
         </div>
       )}
