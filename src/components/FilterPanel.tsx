@@ -1,10 +1,25 @@
-import { SECTOR_META, PROVINCE_LABELS, type SectorType, type Province } from '@/data/ecosystem';
+import { SECTOR_META, PROVINCE_LABELS, TARGET_AUDIENCE_LABELS, type SectorType, type Province, type ResourceType, type TargetAudience } from '@/data/ecosystem';
+
+const RESOURCE_LABELS: Record<ResourceType, string> = {
+  funding: '💰 Funding',
+  programs: '📋 Programs',
+  events: '🎤 Events',
+  reports: '📄 Reports',
+  workspace: '🏢 Workspace',
+  advisory: '🧭 Advisory',
+  online_platform: '🌐 Platform',
+  curriculum: '📚 Curriculum',
+};
 
 interface Props {
   selectedSectors: SectorType[];
   onToggleSector: (sector: SectorType) => void;
   selectedProvince: string | null;
   onSelectProvince: (province: string | null) => void;
+  selectedResources: ResourceType[];
+  onToggleResource: (resource: ResourceType) => void;
+  selectedAudiences: TargetAudience[];
+  onToggleAudience: (audience: TargetAudience) => void;
 }
 
 const sectorDotClass: Record<SectorType, string> = {
@@ -15,9 +30,10 @@ const sectorDotClass: Record<SectorType, string> = {
   academia: 'sector-dot-academia',
 };
 
-export default function FilterPanel({ selectedSectors, onToggleSector, selectedProvince, onSelectProvince }: Props) {
+export default function FilterPanel({ selectedSectors, onToggleSector, selectedProvince, onSelectProvince, selectedResources, onToggleResource, selectedAudiences, onToggleAudience }: Props) {
   return (
     <div className="glass-panel p-4 space-y-5">
+      {/* Sectors */}
       <div>
         <h3 className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-3">Sectors</h3>
         <div className="space-y-1.5">
@@ -39,6 +55,7 @@ export default function FilterPanel({ selectedSectors, onToggleSector, selectedP
         </div>
       </div>
 
+      {/* Geography */}
       <div className="border-t border-border pt-4">
         <h3 className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-3">Geography</h3>
         <select
@@ -51,6 +68,48 @@ export default function FilterPanel({ selectedSectors, onToggleSector, selectedP
             <option key={key} value={key}>{label}</option>
           ))}
         </select>
+      </div>
+
+      {/* Resources */}
+      <div className="border-t border-border pt-4">
+        <h3 className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-3">Resources</h3>
+        <div className="space-y-1.5">
+          {(Object.entries(RESOURCE_LABELS) as [ResourceType, string][]).map(([key, label]) => {
+            const active = selectedResources.includes(key);
+            return (
+              <button
+                key={key}
+                onClick={() => onToggleResource(key)}
+                className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded text-xs transition-all ${
+                  active ? 'text-foreground bg-secondary' : 'text-muted-foreground hover:text-foreground/70'
+                }`}
+              >
+                <span className="truncate text-left">{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Target Audience */}
+      <div className="border-t border-border pt-4">
+        <h3 className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-3">Target Groups</h3>
+        <div className="space-y-1.5">
+          {(Object.entries(TARGET_AUDIENCE_LABELS) as [TargetAudience, string][]).map(([key, label]) => {
+            const active = selectedAudiences.includes(key);
+            return (
+              <button
+                key={key}
+                onClick={() => onToggleAudience(key)}
+                className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded text-xs transition-all ${
+                  active ? 'text-foreground bg-secondary' : 'text-muted-foreground hover:text-foreground/70'
+                }`}
+              >
+                <span className="truncate text-left">{label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
