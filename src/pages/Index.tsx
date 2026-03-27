@@ -12,7 +12,16 @@ export default function Index() {
   const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
   const [selectedActor, setSelectedActor] = useState<Actor | null>(null);
   const [search, setSearch] = useState('');
+  const [selectedResources, setSelectedResources] = useState<ResourceType[]>([]);
+  const [selectedAudiences, setSelectedAudiences] = useState<TargetAudience[]>([]);
 
+  const toggleResource = useCallback((r: ResourceType) => {
+    setSelectedResources(prev => prev.includes(r) ? prev.filter(x => x !== r) : [...prev, r]);
+  }, []);
+
+  const toggleAudience = useCallback((a: TargetAudience) => {
+    setSelectedAudiences(prev => prev.includes(a) ? prev.filter(x => x !== a) : [...prev, a]);
+  }, []);
   const toggleSector = useCallback((sector: SectorType) => {
     setSelectedSectors(prev =>
       prev.includes(sector) ? prev.filter(s => s !== sector) : [...prev, sector]
