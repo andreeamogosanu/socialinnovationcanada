@@ -86,20 +86,11 @@ export default function Index() {
             onToggleSector={toggleSector}
             selectedProvince={selectedProvince}
             onSelectProvince={setSelectedProvince}
+            selectedResources={selectedResources}
+            onToggleResource={toggleResource}
+            selectedAudiences={selectedAudiences}
+            onToggleAudience={toggleAudience}
           />
-
-          {/* Legend */}
-          <div className="mt-5 glass-panel p-3">
-            <h3 className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-2">Legend</h3>
-            <div className="space-y-1">
-              {(Object.entries(SECTOR_META) as [SectorType, { label: string; color: string }][]).map(([key, meta]) => (
-                <div key={key} className="flex items-center gap-2 text-[11px] text-secondary-foreground">
-                  <span className={`w-3 h-3 rounded-full sector-dot-${key}`} />
-                  <span>{meta.label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
         </aside>
 
         {/* Graph */}
