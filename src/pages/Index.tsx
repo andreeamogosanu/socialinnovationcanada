@@ -3,7 +3,7 @@ import { Search } from 'lucide-react';
 import EcosystemGraph from '@/components/EcosystemGraph';
 import FilterPanel from '@/components/FilterPanel';
 import DetailPanel from '@/components/DetailPanel';
-import { type Actor, type SectorType, actors, SECTOR_META } from '@/data/ecosystem';
+import { type Actor, type SectorType, type ResourceType, type TargetAudience, actors, SECTOR_META } from '@/data/ecosystem';
 
 const ALL_SECTORS: SectorType[] = ['support', 'government', 'funders', 'enterprise', 'academia'];
 
@@ -12,7 +12,16 @@ export default function Index() {
   const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
   const [selectedActor, setSelectedActor] = useState<Actor | null>(null);
   const [search, setSearch] = useState('');
+  const [selectedResources, setSelectedResources] = useState<ResourceType[]>([]);
+  const [selectedAudiences, setSelectedAudiences] = useState<TargetAudience[]>([]);
 
+  const toggleResource = useCallback((r: ResourceType) => {
+    setSelectedResources(prev => prev.includes(r) ? prev.filter(x => x !== r) : [...prev, r]);
+  }, []);
+
+  const toggleAudience = useCallback((a: TargetAudience) => {
+    setSelectedAudiences(prev => prev.includes(a) ? prev.filter(x => x !== a) : [...prev, a]);
+  }, []);
   const toggleSector = useCallback((sector: SectorType) => {
     setSelectedSectors(prev =>
       prev.includes(sector) ? prev.filter(s => s !== sector) : [...prev, sector]
@@ -77,20 +86,11 @@ export default function Index() {
             onToggleSector={toggleSector}
             selectedProvince={selectedProvince}
             onSelectProvince={setSelectedProvince}
+            selectedResources={selectedResources}
+            onToggleResource={toggleResource}
+            selectedAudiences={selectedAudiences}
+            onToggleAudience={toggleAudience}
           />
-
-          {/* Legend */}
-          <div className="mt-5 glass-panel p-3">
-            <h3 className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-2">Legend</h3>
-            <div className="space-y-1">
-              {(Object.entries(SECTOR_META) as [SectorType, { label: string; color: string }][]).map(([key, meta]) => (
-                <div key={key} className="flex items-center gap-2 text-[11px] text-secondary-foreground">
-                  <span className={`w-3 h-3 rounded-full sector-dot-${key}`} />
-                  <span>{meta.label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
         </aside>
 
         {/* Graph */}
