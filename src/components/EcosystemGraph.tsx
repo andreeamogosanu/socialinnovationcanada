@@ -27,7 +27,7 @@ interface Props {
   selectedNode: string | null;
 }
 
-export default function EcosystemGraph({ selectedSectors, selectedProvince, onNodeClick, selectedNode }: Props) {
+export default function EcosystemGraph({ selectedSectors, selectedProvince, selectedResources, selectedAudiences, onNodeClick, selectedNode }: Props) {
   const graphRef = useRef<ForceGraphMethods<GraphNode>>(undefined);
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
@@ -46,6 +46,12 @@ export default function EcosystemGraph({ selectedSectors, selectedProvince, onNo
   const filteredActors = actors.filter(a => {
     if (!selectedSectors.includes(a.sector)) return false;
     if (selectedProvince && a.province !== selectedProvince) return false;
+    if (selectedResources.length > 0) {
+      if (!a.resources || !selectedResources.some(r => a.resources!.includes(r))) return false;
+    }
+    if (selectedAudiences.length > 0) {
+      if (!a.targetAudience || !selectedAudiences.some(ta => a.targetAudience!.includes(ta))) return false;
+    }
     return true;
   });
 
