@@ -1,6 +1,6 @@
 import { useRef, useEffect, useCallback, useState } from 'react';
 import ForceGraph2D, { type ForceGraphMethods } from 'react-force-graph-2d';
-import { actors, relationships, SECTOR_META, type Actor, type SectorType } from '@/data/ecosystem';
+import { actors, relationships, SECTOR_META, type Actor, type SectorType, type ResourceType, type TargetAudience } from '@/data/ecosystem';
 
 interface GraphNode {
   id: string;
