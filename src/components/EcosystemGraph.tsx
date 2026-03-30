@@ -21,6 +21,8 @@ interface GraphLink {
 interface Props {
   selectedSectors: SectorType[];
   selectedProvince: string | null;
+  selectedResources: ResourceType[];
+  selectedAudiences: TargetAudience[];
   onNodeClick: (actor: Actor | null) => void;
   selectedNode: string | null;
 }

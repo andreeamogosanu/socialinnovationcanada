@@ -98,6 +98,8 @@ export default function Index() {
           <EcosystemGraph
             selectedSectors={selectedSectors}
             selectedProvince={selectedProvince}
+            selectedResources={selectedResources}
+            selectedAudiences={selectedAudiences}
             onNodeClick={handleNodeClick}
             selectedNode={selectedActor?.id ?? null}
           />
