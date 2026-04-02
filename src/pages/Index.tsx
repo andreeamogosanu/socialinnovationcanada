@@ -1,13 +1,15 @@
 import { useState, useCallback } from 'react';
-import { Search } from 'lucide-react';
+import { Search, Loader2 } from 'lucide-react';
 import EcosystemGraph from '@/components/EcosystemGraph';
 import FilterPanel from '@/components/FilterPanel';
 import DetailPanel from '@/components/DetailPanel';
-import { type Actor, type SectorType, type ResourceType, type TargetAudience, actors, SECTOR_META } from '@/data/ecosystem';
+import { type Actor, type SectorType, type ResourceType, type TargetAudience, SECTOR_META } from '@/data/ecosystem';
+import { useEcosystemData } from '@/hooks/useEcosystemData';
 
 const ALL_SECTORS: SectorType[] = ['support', 'government', 'funders', 'enterprise', 'academia'];
 
 export default function Index() {
+  const { actors, relationships, isLoading, error } = useEcosystemData();
   const [selectedSectors, setSelectedSectors] = useState<SectorType[]>([...ALL_SECTORS]);
   const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
   const [selectedActor, setSelectedActor] = useState<Actor | null>(null);
@@ -35,6 +37,25 @@ export default function Index() {
   const filteredSearch = search
     ? actors.filter(a => a.name.toLowerCase().includes(search.toLowerCase()))
     : [];
+
+  if (isLoading) {
+    return (
+      <div className="h-screen w-screen flex items-center justify-center bg-background">
+        <div className="flex items-center gap-3 text-muted-foreground">
+          <Loader2 className="animate-spin" size={20} />
+          <span className="text-sm">Loading ecosystem data...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="h-screen w-screen flex items-center justify-center bg-background">
+        <p className="text-destructive text-sm">Failed to load data. Please refresh.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="h-screen w-screen flex flex-col overflow-hidden">
@@ -96,6 +117,8 @@ export default function Index() {
         {/* Graph */}
         <main className="flex-1 min-w-0">
           <EcosystemGraph
+            actors={actors}
+            relationships={relationships}
             selectedSectors={selectedSectors}
             selectedProvince={selectedProvince}
             selectedResources={selectedResources}
@@ -108,7 +131,7 @@ export default function Index() {
         {/* Detail panel */}
         {selectedActor && (
           <aside className="shrink-0 w-72 p-3 overflow-y-auto border-l border-border">
-            <DetailPanel actor={selectedActor} onClose={() => setSelectedActor(null)} />
+            <DetailPanel actor={selectedActor} relationships={relationships} actors={actors} onClose={() => setSelectedActor(null)} />
           </aside>
         )}
       </div>

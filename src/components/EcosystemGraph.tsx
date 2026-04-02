@@ -1,6 +1,6 @@
 import { useRef, useEffect, useCallback, useState } from 'react';
 import ForceGraph2D, { type ForceGraphMethods } from 'react-force-graph-2d';
-import { actors, relationships, SECTOR_META, type Actor, type SectorType, type ResourceType, type TargetAudience } from '@/data/ecosystem';
+import { SECTOR_META, type Actor, type Relationship, type SectorType, type ResourceType, type TargetAudience } from '@/data/ecosystem';
 
 interface GraphNode {
   id: string;
@@ -19,6 +19,8 @@ interface GraphLink {
 }
 
 interface Props {
+  actors: Actor[];
+  relationships: Relationship[];
   selectedSectors: SectorType[];
   selectedProvince: string | null;
   selectedResources: ResourceType[];
@@ -27,7 +29,7 @@ interface Props {
   selectedNode: string | null;
 }
 
-export default function EcosystemGraph({ selectedSectors, selectedProvince, selectedResources, selectedAudiences, onNodeClick, selectedNode }: Props) {
+export default function EcosystemGraph({ actors, relationships, selectedSectors, selectedProvince, selectedResources, selectedAudiences, onNodeClick, selectedNode }: Props) {
   const graphRef = useRef<ForceGraphMethods<GraphNode>>(undefined);
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
@@ -84,29 +86,25 @@ export default function EcosystemGraph({ selectedSectors, selectedProvince, sele
     const color = SECTOR_META[node.sector].color;
     const isSelected = node.id === selectedNode;
 
-    // Glow
     if (isSelected) {
       ctx.shadowColor = color;
       ctx.shadowBlur = 20;
     }
 
-    // Circle
     ctx.beginPath();
     ctx.arc(node.x!, node.y!, size, 0, 2 * Math.PI);
-    ctx.fillStyle = isSelected ? color : color;
+    ctx.fillStyle = color;
     ctx.globalAlpha = isSelected ? 1 : 0.85;
     ctx.fill();
     ctx.globalAlpha = 1;
     ctx.shadowBlur = 0;
 
-    // Border
     if (isSelected) {
       ctx.strokeStyle = 'hsl(210, 20%, 92%)';
       ctx.lineWidth = 2;
       ctx.stroke();
     }
 
-    // Label
     const label = node.name;
     const fontSize = isSelected ? 11 : 9;
     ctx.font = `${fontSize}px 'Space Grotesk', sans-serif`;
