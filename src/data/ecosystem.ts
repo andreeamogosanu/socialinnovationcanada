@@ -279,4 +279,6 @@ export const relationships: Relationship[] = [
   { source: 'crp', target: 'tides', type: 'partners' },
   { source: 'trico', target: 'efl', type: 'funds' },
   { source: 'fondaction', target: 'chantier', type: 'funds' },
+  { source: 'ccsip', target: 'siscan', type: 'partners' },
+  { source: 'mcconnell', target: 'ccsip', type: 'funds' },
 ];
