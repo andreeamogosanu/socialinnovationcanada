@@ -1,8 +1,10 @@
 import { X, ExternalLink, MapPin, Calendar, Users, DollarSign, BookOpen, Target, Building } from 'lucide-react';
-import { type Actor, SECTOR_META, PROVINCE_LABELS, relationships, actors, TARGET_AUDIENCE_LABELS, ORG_TYPE_LABELS } from '@/data/ecosystem';
+import { type Actor, type Relationship, SECTOR_META, PROVINCE_LABELS, TARGET_AUDIENCE_LABELS, ORG_TYPE_LABELS } from '@/data/ecosystem';
 
 interface Props {
   actor: Actor;
+  relationships: Relationship[];
+  actors: Actor[];
   onClose: () => void;
 }
 
@@ -31,7 +33,7 @@ const resourceLabels: Record<string, string> = {
   curriculum: '📚 Curriculum',
 };
 
-export default function DetailPanel({ actor, onClose }: Props) {
+export default function DetailPanel({ actor, relationships, actors, onClose }: Props) {
   const connections = relationships.filter(r => r.source === actor.id || r.target === actor.id);
   const connectedActors = connections.map(r => {
     const otherId = r.source === actor.id ? r.target : r.source;
