@@ -14,7 +14,117 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      actors: {
+        Row: {
+          budget_range: string | null
+          city: string
+          contact: Json
+          created_at: string
+          description: string
+          focus_areas: string[]
+          founded: number | null
+          funding_types: Database["public"]["Enums"]["funding_type"][]
+          id: string
+          key_people: Json
+          name: string
+          org_type: Database["public"]["Enums"]["org_type"]
+          province: string
+          resource_links: Json
+          resources: Database["public"]["Enums"]["resource_type"][]
+          sector: Database["public"]["Enums"]["sector_type"]
+          status: Database["public"]["Enums"]["org_status"]
+          tags: string[]
+          target_audience: Database["public"]["Enums"]["target_audience"][]
+          updated_at: string
+          url: string | null
+        }
+        Insert: {
+          budget_range?: string | null
+          city: string
+          contact?: Json
+          created_at?: string
+          description?: string
+          focus_areas?: string[]
+          founded?: number | null
+          funding_types?: Database["public"]["Enums"]["funding_type"][]
+          id: string
+          key_people?: Json
+          name: string
+          org_type?: Database["public"]["Enums"]["org_type"]
+          province: string
+          resource_links?: Json
+          resources?: Database["public"]["Enums"]["resource_type"][]
+          sector: Database["public"]["Enums"]["sector_type"]
+          status?: Database["public"]["Enums"]["org_status"]
+          tags?: string[]
+          target_audience?: Database["public"]["Enums"]["target_audience"][]
+          updated_at?: string
+          url?: string | null
+        }
+        Update: {
+          budget_range?: string | null
+          city?: string
+          contact?: Json
+          created_at?: string
+          description?: string
+          focus_areas?: string[]
+          founded?: number | null
+          funding_types?: Database["public"]["Enums"]["funding_type"][]
+          id?: string
+          key_people?: Json
+          name?: string
+          org_type?: Database["public"]["Enums"]["org_type"]
+          province?: string
+          resource_links?: Json
+          resources?: Database["public"]["Enums"]["resource_type"][]
+          sector?: Database["public"]["Enums"]["sector_type"]
+          status?: Database["public"]["Enums"]["org_status"]
+          tags?: string[]
+          target_audience?: Database["public"]["Enums"]["target_audience"][]
+          updated_at?: string
+          url?: string | null
+        }
+        Relationships: []
+      }
+      relationships: {
+        Row: {
+          created_at: string
+          id: string
+          source_id: string
+          target_id: string
+          type: Database["public"]["Enums"]["relationship_type"]
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          source_id: string
+          target_id: string
+          type: Database["public"]["Enums"]["relationship_type"]
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          source_id?: string
+          target_id?: string
+          type?: Database["public"]["Enums"]["relationship_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "relationships_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "actors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "relationships_target_id_fkey"
+            columns: ["target_id"]
+            isOneToOne: false
+            referencedRelation: "actors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +133,56 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      funding_type:
+        | "grants"
+        | "earned_revenue"
+        | "hybrid"
+        | "government"
+        | "corporate"
+        | "philanthropy"
+        | "investment"
+      org_status: "active" | "inactive" | "evolved"
+      org_type:
+        | "organization"
+        | "incubator"
+        | "accelerator"
+        | "conference"
+        | "network"
+        | "lab"
+        | "fund"
+        | "program"
+      relationship_type:
+        | "funds"
+        | "supports"
+        | "partners"
+        | "governs"
+        | "incubates"
+      resource_type:
+        | "funding"
+        | "programs"
+        | "events"
+        | "reports"
+        | "workspace"
+        | "advisory"
+        | "online_platform"
+        | "curriculum"
+      sector_type:
+        | "support"
+        | "government"
+        | "funders"
+        | "enterprise"
+        | "academia"
+      target_audience:
+        | "general"
+        | "women"
+        | "black"
+        | "indigenous"
+        | "immigrant"
+        | "youth"
+        | "lgbtq"
+        | "rural"
+        | "francophone"
+        | "disability"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +309,63 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      funding_type: [
+        "grants",
+        "earned_revenue",
+        "hybrid",
+        "government",
+        "corporate",
+        "philanthropy",
+        "investment",
+      ],
+      org_status: ["active", "inactive", "evolved"],
+      org_type: [
+        "organization",
+        "incubator",
+        "accelerator",
+        "conference",
+        "network",
+        "lab",
+        "fund",
+        "program",
+      ],
+      relationship_type: [
+        "funds",
+        "supports",
+        "partners",
+        "governs",
+        "incubates",
+      ],
+      resource_type: [
+        "funding",
+        "programs",
+        "events",
+        "reports",
+        "workspace",
+        "advisory",
+        "online_platform",
+        "curriculum",
+      ],
+      sector_type: [
+        "support",
+        "government",
+        "funders",
+        "enterprise",
+        "academia",
+      ],
+      target_audience: [
+        "general",
+        "women",
+        "black",
+        "indigenous",
+        "immigrant",
+        "youth",
+        "lgbtq",
+        "rural",
+        "francophone",
+        "disability",
+      ],
+    },
   },
 } as const
