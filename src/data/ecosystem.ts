@@ -56,7 +56,7 @@ export const TARGET_AUDIENCE_LABELS: Record<TargetAudience, string> = {
   indigenous: '🪶 Indigenous',
   immigrant: '🌍 Newcomers / Immigrants',
   youth: '🧑‍🎓 Youth',
-  lgbtq: '🏳️‍🌈 LGBTQ+',
+  lgbtq: '🏳️‍🌈 2SLGBTQIA+',
   rural: '🌾 Rural / Remote',
   francophone: '🇫🇷 Francophone',
   disability: '♿ Disability',
