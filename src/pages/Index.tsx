@@ -3,8 +3,12 @@ import { Search, Loader2 } from 'lucide-react';
 import EcosystemGraph from '@/components/EcosystemGraph';
 import FilterPanel from '@/components/FilterPanel';
 import DetailPanel from '@/components/DetailPanel';
+import UserMenu from '@/components/UserMenu';
+import SuggestOrgDialog from '@/components/SuggestOrgDialog';
 import { type Actor, type SectorType, type ResourceType, type TargetAudience, SECTOR_META } from '@/data/ecosystem';
 import { useEcosystemData } from '@/hooks/useEcosystemData';
+import { useAuth } from '@/hooks/useAuth';
+import { toast } from 'sonner';
 
 const ALL_SECTORS: SectorType[] = ['support', 'government', 'funders', 'enterprise', 'academia'];
 
