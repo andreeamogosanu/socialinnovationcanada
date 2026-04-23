@@ -1,0 +1,179 @@
+-- =========================
+-- Profiles
+-- =========================
+CREATE TABLE public.profiles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
+  display_name TEXT,
+  avatar_url TEXT,
+  bio TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Profiles are viewable by everyone"
+  ON public.profiles FOR SELECT USING (true);
+
+CREATE POLICY "Users can insert their own profile"
+  ON public.profiles FOR INSERT WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Users can update their own profile"
+  ON public.profiles FOR UPDATE USING (auth.uid() = user_id);
+
+-- =========================
+-- Roles
+-- =========================
+CREATE TYPE public.app_role AS ENUM ('admin', 'moderator', 'user');
+
+CREATE TABLE public.user_roles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  role public.app_role NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (user_id, role)
+);
+
+ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
+
+CREATE OR REPLACE FUNCTION public.has_role(_user_id UUID, _role public.app_role)
+RETURNS BOOLEAN
+LANGUAGE SQL
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.user_roles
+    WHERE user_id = _user_id AND role = _role
+  )
+$$;
+
+CREATE POLICY "Roles are viewable by everyone"
+  ON public.user_roles FOR SELECT USING (true);
+
+CREATE POLICY "Admins can manage roles"
+  ON public.user_roles FOR ALL
+  USING (public.has_role(auth.uid(), 'admin'))
+  WITH CHECK (public.has_role(auth.uid(), 'admin'));
+
+-- =========================
+-- Suggestions
+-- =========================
+CREATE TYPE public.suggestion_kind AS ENUM ('new_actor', 'edit_actor', 'new_relationship', 'delete_actor');
+CREATE TYPE public.suggestion_status AS ENUM ('pending', 'approved', 'rejected');
+
+CREATE TABLE public.suggestions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  submitted_by UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  kind public.suggestion_kind NOT NULL,
+  target_actor_id TEXT,
+  payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+  note TEXT,
+  status public.suggestion_status NOT NULL DEFAULT 'pending',
+  reviewed_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  reviewed_at TIMESTAMPTZ,
+  review_note TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.suggestions ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can view their own suggestions"
+  ON public.suggestions FOR SELECT
+  USING (auth.uid() = submitted_by);
+
+CREATE POLICY "Admins can view all suggestions"
+  ON public.suggestions FOR SELECT
+  USING (public.has_role(auth.uid(), 'admin'));
+
+CREATE POLICY "Authenticated users can submit suggestions"
+  ON public.suggestions FOR INSERT
+  WITH CHECK (auth.uid() = submitted_by);
+
+CREATE POLICY "Users can edit their own pending suggestions"
+  ON public.suggestions FOR UPDATE
+  USING (auth.uid() = submitted_by AND status = 'pending');
+
+CREATE POLICY "Admins can update any suggestion"
+  ON public.suggestions FOR UPDATE
+  USING (public.has_role(auth.uid(), 'admin'));
+
+CREATE POLICY "Admins can delete suggestions"
+  ON public.suggestions FOR DELETE
+  USING (public.has_role(auth.uid(), 'admin'));
+
+-- =========================
+-- Admin write access on actors / relationships
+-- =========================
+CREATE POLICY "Admins can insert actors"
+  ON public.actors FOR INSERT
+  WITH CHECK (public.has_role(auth.uid(), 'admin'));
+
+CREATE POLICY "Admins can update actors"
+  ON public.actors FOR UPDATE
+  USING (public.has_role(auth.uid(), 'admin'));
+
+CREATE POLICY "Admins can delete actors"
+  ON public.actors FOR DELETE
+  USING (public.has_role(auth.uid(), 'admin'));
+
+CREATE POLICY "Admins can insert relationships"
+  ON public.relationships FOR INSERT
+  WITH CHECK (public.has_role(auth.uid(), 'admin'));
+
+CREATE POLICY "Admins can update relationships"
+  ON public.relationships FOR UPDATE
+  USING (public.has_role(auth.uid(), 'admin'));
+
+CREATE POLICY "Admins can delete relationships"
+  ON public.relationships FOR DELETE
+  USING (public.has_role(auth.uid(), 'admin'));
+
+-- =========================
+-- Timestamp trigger fn
+-- =========================
+CREATE OR REPLACE FUNCTION public.update_updated_at_column()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = public
+AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER update_profiles_updated_at
+  BEFORE UPDATE ON public.profiles
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER update_suggestions_updated_at
+  BEFORE UPDATE ON public.suggestions
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+-- =========================
+-- Auto-create profile on signup
+-- =========================
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  INSERT INTO public.profiles (user_id, display_name, avatar_url)
+  VALUES (
+    NEW.id,
+    COALESCE(NEW.raw_user_meta_data->>'display_name', NEW.raw_user_meta_data->>'full_name', split_part(NEW.email, '@', 1)),
+    NEW.raw_user_meta_data->>'avatar_url'
+  );
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
