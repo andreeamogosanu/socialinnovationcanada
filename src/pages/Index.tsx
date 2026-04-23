@@ -14,12 +14,22 @@ const ALL_SECTORS: SectorType[] = ['support', 'government', 'funders', 'enterpri
 
 export default function Index() {
   const { actors, relationships, isLoading, error } = useEcosystemData();
+  const { user } = useAuth();
   const [selectedSectors, setSelectedSectors] = useState<SectorType[]>([...ALL_SECTORS]);
   const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
   const [selectedActor, setSelectedActor] = useState<Actor | null>(null);
   const [search, setSearch] = useState('');
   const [selectedResources, setSelectedResources] = useState<ResourceType[]>([]);
   const [selectedAudiences, setSelectedAudiences] = useState<TargetAudience[]>([]);
+  const [suggestOpen, setSuggestOpen] = useState(false);
+
+  const handleSuggest = useCallback(() => {
+    if (!user) {
+      toast.info('Please sign in to suggest organizations');
+      return;
+    }
+    setSuggestOpen(true);
+  }, [user]);
 
   const toggleResource = useCallback((r: ResourceType) => {
     setSelectedResources(prev => prev.includes(r) ? prev.filter(x => x !== r) : [...prev, r]);
