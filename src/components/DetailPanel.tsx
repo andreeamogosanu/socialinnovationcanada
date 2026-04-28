@@ -1,11 +1,13 @@
-import { X, ExternalLink, MapPin, Calendar, Users, DollarSign, BookOpen, Target, Building } from 'lucide-react';
+import { X, ExternalLink, MapPin, Calendar, Users, DollarSign, BookOpen, Target, AlertCircle, Pencil, LinkIcon, Network } from 'lucide-react';
 import { type Actor, type Relationship, SECTOR_META, PROVINCE_LABELS, TARGET_AUDIENCE_LABELS, ORG_TYPE_LABELS } from '@/data/ecosystem';
+import type { ContributionKind } from './ContributeDialog';
 
 interface Props {
   actor: Actor;
   relationships: Relationship[];
   actors: Actor[];
   onClose: () => void;
+  onContribute?: (kind: ContributionKind) => void;
 }
 
 const sectorTextClass: Record<string, string> = {
