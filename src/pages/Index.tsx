@@ -105,7 +105,7 @@ export default function Index() {
               onChange={e => setSearch(e.target.value)}
               className="w-full bg-secondary text-sm text-foreground pl-8 pr-3 py-1.5 rounded outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground"
             />
-            {filteredSearch.length > 0 && search && (
+            {search && filteredSearch.length > 0 && (
               <div className="absolute top-full mt-1 left-0 right-0 glass-panel p-1 max-h-48 overflow-y-auto z-50">
                 {filteredSearch.map(a => (
                   <button
@@ -120,12 +120,35 @@ export default function Index() {
                 ))}
               </div>
             )}
+            {search && filteredSearch.length === 0 && (
+              <div className="absolute top-full mt-1 left-0 right-0 glass-panel p-3 z-50 space-y-2">
+                <p className="text-xs text-muted-foreground">No matches for "{search}".</p>
+                <button
+                  onClick={() => { openContribute('new_actor'); setSearch(''); }}
+                  className="w-full text-left text-xs text-primary hover:underline inline-flex items-center gap-1.5"
+                >
+                  <Plus size={12} /> Suggest "{search}" as a new organization
+                </button>
+                <button
+                  onClick={() => { openContribute('coverage_gap'); setSearch(''); }}
+                  className="w-full text-left text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5"
+                >
+                  Or flag this as a coverage gap (no sign-in needed)
+                </button>
+              </div>
+            )}
           </div>
           <UserMenu onSuggest={handleSuggest} />
         </div>
       </header>
 
-      <SuggestOrgDialog open={suggestOpen} onOpenChange={setSuggestOpen} />
+      <ContributeDialog
+        open={suggestOpen}
+        onOpenChange={setSuggestOpen}
+        actors={actors}
+        initialKind={contribKind}
+        initialActorId={contribActorId}
+      />
 
       {/* Main */}
       <div className="flex-1 flex min-h-0 relative">
