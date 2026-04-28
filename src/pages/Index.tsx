@@ -22,14 +22,24 @@ export default function Index() {
   const [selectedResources, setSelectedResources] = useState<ResourceType[]>([]);
   const [selectedAudiences, setSelectedAudiences] = useState<TargetAudience[]>([]);
   const [suggestOpen, setSuggestOpen] = useState(false);
+  const [contribKind, setContribKind] = useState<ContributionKind | undefined>(undefined);
+  const [contribActorId, setContribActorId] = useState<string | null>(null);
 
-  const handleSuggest = useCallback(() => {
-    if (!user) {
-      toast.info('Please sign in to suggest organizations');
+  const openContribute = useCallback((kind?: ContributionKind, actorId?: string | null) => {
+    // Anonymous-allowed kinds skip the auth check
+    const anonKinds: ContributionKind[] = ['broken_link', 'coverage_gap', 'note'];
+    if (kind && !anonKinds.includes(kind) && !user) {
+      toast.info('Please sign in for this contribution type');
       return;
     }
+    setContribKind(kind);
+    setContribActorId(actorId ?? null);
     setSuggestOpen(true);
   }, [user]);
+
+  const handleSuggest = useCallback(() => {
+    openContribute();
+  }, [openContribute]);
 
   const toggleResource = useCallback((r: ResourceType) => {
     setSelectedResources(prev => prev.includes(r) ? prev.filter(x => x !== r) : [...prev, r]);
