@@ -35,7 +35,7 @@ const resourceLabels: Record<string, string> = {
   curriculum: '📚 Curriculum',
 };
 
-export default function DetailPanel({ actor, relationships, actors, onClose }: Props) {
+export default function DetailPanel({ actor, relationships, actors, onClose, onContribute }: Props) {
   const connections = relationships.filter(r => r.source === actor.id || r.target === actor.id);
   const connectedActors = connections.map(r => {
     const otherId = r.source === actor.id ? r.target : r.source;
