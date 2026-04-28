@@ -183,7 +183,13 @@ export default function Index() {
         {/* Detail panel */}
         {selectedActor && (
           <aside className="shrink-0 w-72 p-3 overflow-y-auto border-l border-border">
-            <DetailPanel actor={selectedActor} relationships={relationships} actors={actors} onClose={() => setSelectedActor(null)} />
+            <DetailPanel
+              actor={selectedActor}
+              relationships={relationships}
+              actors={actors}
+              onClose={() => setSelectedActor(null)}
+              onContribute={(kind) => openContribute(kind, selectedActor.id)}
+            />
           </aside>
         )}
       </div>
