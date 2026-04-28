@@ -166,7 +166,7 @@ export type Database = {
           reviewed_at: string | null
           reviewed_by: string | null
           status: Database["public"]["Enums"]["suggestion_status"]
-          submitted_by: string
+          submitted_by: string | null
           target_actor_id: string | null
           updated_at: string
         }
@@ -180,7 +180,7 @@ export type Database = {
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: Database["public"]["Enums"]["suggestion_status"]
-          submitted_by: string
+          submitted_by?: string | null
           target_actor_id?: string | null
           updated_at?: string
         }
@@ -194,7 +194,7 @@ export type Database = {
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: Database["public"]["Enums"]["suggestion_status"]
-          submitted_by?: string
+          submitted_by?: string | null
           target_actor_id?: string | null
           updated_at?: string
         }
@@ -280,6 +280,10 @@ export type Database = {
         | "edit_actor"
         | "new_relationship"
         | "delete_actor"
+        | "broken_link"
+        | "resource_link"
+        | "coverage_gap"
+        | "note"
       suggestion_status: "pending" | "approved" | "rejected"
       target_audience:
         | "general"
@@ -469,6 +473,10 @@ export const Constants = {
         "edit_actor",
         "new_relationship",
         "delete_actor",
+        "broken_link",
+        "resource_link",
+        "coverage_gap",
+        "note",
       ],
       suggestion_status: ["pending", "approved", "rejected"],
       target_audience: [
