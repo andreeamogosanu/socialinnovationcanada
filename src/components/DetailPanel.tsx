@@ -1,11 +1,13 @@
-import { X, ExternalLink, MapPin, Calendar, Users, DollarSign, BookOpen, Target, Building } from 'lucide-react';
+import { X, ExternalLink, MapPin, Calendar, Users, DollarSign, BookOpen, Target, AlertCircle, Pencil, LinkIcon, Network } from 'lucide-react';
 import { type Actor, type Relationship, SECTOR_META, PROVINCE_LABELS, TARGET_AUDIENCE_LABELS, ORG_TYPE_LABELS } from '@/data/ecosystem';
+import type { ContributionKind } from './ContributeDialog';
 
 interface Props {
   actor: Actor;
   relationships: Relationship[];
   actors: Actor[];
   onClose: () => void;
+  onContribute?: (kind: ContributionKind) => void;
 }
 
 const sectorTextClass: Record<string, string> = {
@@ -33,7 +35,7 @@ const resourceLabels: Record<string, string> = {
   curriculum: '📚 Curriculum',
 };
 
-export default function DetailPanel({ actor, relationships, actors, onClose }: Props) {
+export default function DetailPanel({ actor, relationships, actors, onClose, onContribute }: Props) {
   const connections = relationships.filter(r => r.source === actor.id || r.target === actor.id);
   const connectedActors = connections.map(r => {
     const otherId = r.source === actor.id ? r.target : r.source;
@@ -224,6 +226,40 @@ export default function DetailPanel({ actor, relationships, actors, onClose }: P
         >
           <ExternalLink size={12} /> Visit website
         </a>
+      )}
+
+      {onContribute && (
+        <div className="border-t border-border pt-3 space-y-1.5">
+          <h3 className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+            Help improve this entry
+          </h3>
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              onClick={() => onContribute('edit_actor')}
+              className="text-[10px] px-2 py-1.5 rounded bg-secondary hover:bg-secondary/70 text-secondary-foreground inline-flex items-center gap-1.5 transition-colors"
+            >
+              <Pencil size={10} /> Suggest edit
+            </button>
+            <button
+              onClick={() => onContribute('broken_link')}
+              className="text-[10px] px-2 py-1.5 rounded bg-secondary hover:bg-secondary/70 text-secondary-foreground inline-flex items-center gap-1.5 transition-colors"
+            >
+              <AlertCircle size={10} /> Report link
+            </button>
+            <button
+              onClick={() => onContribute('resource_link')}
+              className="text-[10px] px-2 py-1.5 rounded bg-secondary hover:bg-secondary/70 text-secondary-foreground inline-flex items-center gap-1.5 transition-colors"
+            >
+              <LinkIcon size={10} /> Add resource
+            </button>
+            <button
+              onClick={() => onContribute('new_relationship')}
+              className="text-[10px] px-2 py-1.5 rounded bg-secondary hover:bg-secondary/70 text-secondary-foreground inline-flex items-center gap-1.5 transition-colors"
+            >
+              <Network size={10} /> Add connection
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -1,10 +1,10 @@
 import { useState, useCallback } from 'react';
-import { Search, Loader2 } from 'lucide-react';
+import { Search, Loader2, Plus } from 'lucide-react';
 import EcosystemGraph from '@/components/EcosystemGraph';
 import FilterPanel from '@/components/FilterPanel';
 import DetailPanel from '@/components/DetailPanel';
 import UserMenu from '@/components/UserMenu';
-import SuggestOrgDialog from '@/components/SuggestOrgDialog';
+import ContributeDialog, { type ContributionKind } from '@/components/ContributeDialog';
 import { type Actor, type SectorType, type ResourceType, type TargetAudience, SECTOR_META } from '@/data/ecosystem';
 import { useEcosystemData } from '@/hooks/useEcosystemData';
 import { useAuth } from '@/hooks/useAuth';
@@ -22,14 +22,24 @@ export default function Index() {
   const [selectedResources, setSelectedResources] = useState<ResourceType[]>([]);
   const [selectedAudiences, setSelectedAudiences] = useState<TargetAudience[]>([]);
   const [suggestOpen, setSuggestOpen] = useState(false);
+  const [contribKind, setContribKind] = useState<ContributionKind | undefined>(undefined);
+  const [contribActorId, setContribActorId] = useState<string | null>(null);
 
-  const handleSuggest = useCallback(() => {
-    if (!user) {
-      toast.info('Please sign in to suggest organizations');
+  const openContribute = useCallback((kind?: ContributionKind, actorId?: string | null) => {
+    // Anonymous-allowed kinds skip the auth check
+    const anonKinds: ContributionKind[] = ['broken_link', 'coverage_gap', 'note'];
+    if (kind && !anonKinds.includes(kind) && !user) {
+      toast.info('Please sign in for this contribution type');
       return;
     }
+    setContribKind(kind);
+    setContribActorId(actorId ?? null);
     setSuggestOpen(true);
   }, [user]);
+
+  const handleSuggest = useCallback(() => {
+    openContribute();
+  }, [openContribute]);
 
   const toggleResource = useCallback((r: ResourceType) => {
     setSelectedResources(prev => prev.includes(r) ? prev.filter(x => x !== r) : [...prev, r]);
@@ -95,7 +105,7 @@ export default function Index() {
               onChange={e => setSearch(e.target.value)}
               className="w-full bg-secondary text-sm text-foreground pl-8 pr-3 py-1.5 rounded outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground"
             />
-            {filteredSearch.length > 0 && search && (
+            {search && filteredSearch.length > 0 && (
               <div className="absolute top-full mt-1 left-0 right-0 glass-panel p-1 max-h-48 overflow-y-auto z-50">
                 {filteredSearch.map(a => (
                   <button
@@ -110,12 +120,35 @@ export default function Index() {
                 ))}
               </div>
             )}
+            {search && filteredSearch.length === 0 && (
+              <div className="absolute top-full mt-1 left-0 right-0 glass-panel p-3 z-50 space-y-2">
+                <p className="text-xs text-muted-foreground">No matches for "{search}".</p>
+                <button
+                  onClick={() => { openContribute('new_actor'); setSearch(''); }}
+                  className="w-full text-left text-xs text-primary hover:underline inline-flex items-center gap-1.5"
+                >
+                  <Plus size={12} /> Suggest "{search}" as a new organization
+                </button>
+                <button
+                  onClick={() => { openContribute('coverage_gap'); setSearch(''); }}
+                  className="w-full text-left text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5"
+                >
+                  Or flag this as a coverage gap (no sign-in needed)
+                </button>
+              </div>
+            )}
           </div>
           <UserMenu onSuggest={handleSuggest} />
         </div>
       </header>
 
-      <SuggestOrgDialog open={suggestOpen} onOpenChange={setSuggestOpen} />
+      <ContributeDialog
+        open={suggestOpen}
+        onOpenChange={setSuggestOpen}
+        actors={actors}
+        initialKind={contribKind}
+        initialActorId={contribActorId}
+      />
 
       {/* Main */}
       <div className="flex-1 flex min-h-0 relative">
@@ -150,7 +183,13 @@ export default function Index() {
         {/* Detail panel */}
         {selectedActor && (
           <aside className="shrink-0 w-72 p-3 overflow-y-auto border-l border-border">
-            <DetailPanel actor={selectedActor} relationships={relationships} actors={actors} onClose={() => setSelectedActor(null)} />
+            <DetailPanel
+              actor={selectedActor}
+              relationships={relationships}
+              actors={actors}
+              onClose={() => setSelectedActor(null)}
+              onContribute={(kind) => openContribute(kind, selectedActor.id)}
+            />
           </aside>
         )}
       </div>
