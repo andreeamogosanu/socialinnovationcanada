@@ -33,7 +33,7 @@ export default function UserMenu({ onSuggest }: UserMenuProps) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
         <DropdownMenuItem onClick={onSuggest}>
-          <Plus size={14} /> Suggest organization
+          <Plus size={14} /> Contribute
         </DropdownMenuItem>
         {isAdmin && (
           <DropdownMenuItem onClick={() => navigate('/admin')}>
