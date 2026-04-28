@@ -185,29 +185,60 @@ export default function ContributeDialog({ open, onOpenChange, actors, initialKi
         </DialogHeader>
 
         {!kind ? (
-          <div className="grid gap-2">
-            {(Object.keys(KIND_META) as ContributionKind[]).map(k => {
-              const meta = KIND_META[k];
-              const Icon = meta.icon;
-              const locked = meta.requiresAuth && !user;
-              return (
-                <button
-                  key={k}
-                  onClick={() => setKind(k)}
-                  className="text-left p-3 rounded-md border border-border hover:border-primary/50 hover:bg-secondary/50 transition-colors flex items-start gap-3"
-                >
-                  <Icon size={16} className="text-primary mt-0.5 shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p className="text-sm font-medium text-foreground">{meta.label}</p>
-                      {locked && <span className="text-[9px] uppercase tracking-wider text-muted-foreground font-mono">sign-in</span>}
-                      {!meta.requiresAuth && <span className="text-[9px] uppercase tracking-wider text-emerald-400 font-mono">no sign-in</span>}
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-0.5">{meta.description}</p>
-                  </div>
-                </button>
-              );
-            })}
+          <div className="grid gap-3">
+            <div>
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-mono mb-1.5">Quick — no sign-in</p>
+              <div className="grid gap-2">
+                {ANON_KINDS.map(k => {
+                  const meta = KIND_META[k];
+                  const Icon = meta.icon;
+                  return (
+                    <button
+                      key={k}
+                      onClick={() => setKind(k)}
+                      className="text-left p-3 rounded-md border border-border hover:border-primary/50 hover:bg-secondary/50 transition-colors flex items-start gap-3"
+                    >
+                      <Icon size={16} className="text-primary mt-0.5 shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-foreground">{meta.label}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{meta.description}</p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="border-t border-border" />
+
+            <div>
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-mono mb-1.5">
+                Requires sign-in {!user && <span className="text-amber-400 normal-case tracking-normal">— sign in to contribute</span>}
+              </p>
+              <div className="grid gap-2">
+                {AUTH_KINDS.map(k => {
+                  const meta = KIND_META[k];
+                  const Icon = meta.icon;
+                  const locked = !user;
+                  return (
+                    <button
+                      key={k}
+                      onClick={() => setKind(k)}
+                      className="text-left p-3 rounded-md border border-border hover:border-primary/50 hover:bg-secondary/50 transition-colors flex items-start gap-3"
+                    >
+                      <Icon size={16} className="text-primary mt-0.5 shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm font-medium text-foreground">{meta.label}</p>
+                          {locked && <span className="text-[9px] uppercase tracking-wider text-muted-foreground font-mono">sign-in</span>}
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-0.5">{meta.description}</p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3">
