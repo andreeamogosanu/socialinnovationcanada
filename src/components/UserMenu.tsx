@@ -14,11 +14,16 @@ export default function UserMenu({ onSuggest }: UserMenuProps) {
 
   if (!user) {
     return (
-      <Button asChild size="sm" variant="outline" className="h-7 text-xs gap-1.5">
-        <Link to="/auth">
-          <LogIn size={12} /> Sign in
-        </Link>
-      </Button>
+      <div className="flex items-center gap-1.5">
+        <Button onClick={onSuggest} size="sm" variant="ghost" className="h-7 text-xs gap-1.5">
+          <Plus size={12} /> Contribute
+        </Button>
+        <Button asChild size="sm" variant="outline" className="h-7 text-xs gap-1.5">
+          <Link to="/auth">
+            <LogIn size={12} /> Sign in
+          </Link>
+        </Button>
+      </div>
     );
   }
 
