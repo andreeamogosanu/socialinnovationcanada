@@ -140,12 +140,12 @@ export default function ContributeDialog({ open, onOpenChange, actors, initialKi
     setSubmitting(true);
     try {
       const { error } = await supabase.from('suggestions').insert({
-        submitted_by: user?.id ?? null,
         kind,
         target_actor_id: built.target,
         payload: built.payload,
         note: note || null,
-      });
+        ...(user?.id ? { submitted_by: user.id } : {}),
+      } as never);
       if (error) throw error;
       toast.success('Thanks — your contribution is in the review queue.');
       onOpenChange(false);
