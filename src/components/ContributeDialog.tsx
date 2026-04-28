@@ -29,14 +29,17 @@ interface KindMeta {
 }
 
 const KIND_META: Record<ContributionKind, KindMeta> = {
-  new_actor:        { label: 'Add a new organization',   description: 'Suggest an org missing from the map.',                          icon: Plus,         requiresAuth: true  },
-  edit_actor:       { label: 'Suggest an edit',          description: 'Fix a name, description, location, or tags.',                  icon: Pencil,       requiresAuth: true  },
   broken_link:      { label: 'Report a broken link',     description: 'Quick flag — no sign-in needed.',                              icon: AlertCircle,  requiresAuth: false },
-  new_relationship: { label: 'Suggest a connection',     description: 'Two orgs that fund, partner with, or spun out of each other.', icon: Network,      requiresAuth: true  },
-  resource_link:    { label: 'Add a resource link',      description: 'A program, report, or application page for an existing org.',  icon: LinkIcon,     requiresAuth: true  },
   coverage_gap:     { label: 'Flag a coverage gap',      description: 'Missing community, region, or theme — no sign-in needed.',     icon: FileText,     requiresAuth: false },
-  note:             { label: 'Leave a comment / note',   description: 'Lived-experience context for moderators — no sign-in needed.', icon: MessageCircle,requiresAuth: false },
+  edit_actor:       { label: 'Suggest an edit',          description: 'Fix a name, description, location, or tags.',                  icon: Pencil,       requiresAuth: true  },
+  new_relationship: { label: 'Suggest a connection',     description: 'Two orgs that fund, partner with, or spun out of each other.', icon: Network,      requiresAuth: true  },
+  new_actor:        { label: 'Add a new organization',   description: 'Suggest an org missing from the map.',                          icon: Plus,         requiresAuth: true  },
+  resource_link:    { label: 'Add a resource link',      description: 'A program, report, or application page for an existing org.',  icon: LinkIcon,     requiresAuth: true  },
+  note:             { label: 'Leave a comment / note',   description: 'Lived-experience context for moderators.',                     icon: MessageCircle,requiresAuth: true  },
 };
+
+const ANON_KINDS: ContributionKind[] = ['broken_link', 'coverage_gap'];
+const AUTH_KINDS: ContributionKind[] = ['edit_actor', 'new_relationship', 'new_actor', 'resource_link', 'note'];
 
 interface Props {
   open: boolean;
