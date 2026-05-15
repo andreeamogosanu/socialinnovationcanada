@@ -32,7 +32,7 @@ const sectorDotClass: Record<SectorType, string> = {
   academia: 'sector-dot-academia',
 };
 
-export default function FilterPanel({ selectedSectors, onToggleSector, selectedProvince, onSelectProvince, selectedResources, onToggleResource, selectedAudiences, onToggleAudience }: Props) {
+export default function FilterPanel({ selectedSectors, onToggleSector, selectedProvince, onSelectProvince, selectedResources, onToggleResource, selectedAudiences, onToggleAudience, hideSunsetted, onToggleHideSunsetted }: Props) {
   return (
     <div className="glass-panel p-4 space-y-5">
       {/* Sectors */}
@@ -55,6 +55,14 @@ export default function FilterPanel({ selectedSectors, onToggleSector, selectedP
             );
           })}
         </div>
+      </div>
+
+      {/* Status */}
+      <div className="border-t border-border pt-4">
+        <label className="flex items-center gap-2 cursor-pointer text-xs text-muted-foreground hover:text-foreground">
+          <input type="checkbox" checked={hideSunsetted} onChange={onToggleHideSunsetted} className="accent-primary" />
+          Hide inactive / sunsetted
+        </label>
       </div>
 
       {/* Geography */}
