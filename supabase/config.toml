@@ -1,1 +1,4 @@
 project_id = "avknporkifvxkleasogv"
+
+[functions.check-broken-links]
+verify_jwt = false
