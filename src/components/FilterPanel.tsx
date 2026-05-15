@@ -20,6 +20,8 @@ interface Props {
   onToggleResource: (resource: ResourceType) => void;
   selectedAudiences: TargetAudience[];
   onToggleAudience: (audience: TargetAudience) => void;
+  hideSunsetted: boolean;
+  onToggleHideSunsetted: () => void;
 }
 
 const sectorDotClass: Record<SectorType, string> = {
