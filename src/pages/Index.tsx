@@ -1,13 +1,15 @@
 import { useState, useCallback } from 'react';
-import { Search, Loader2, Plus } from 'lucide-react';
+import { Search, Loader2, Plus, Sparkles } from 'lucide-react';
 import EcosystemGraph from '@/components/EcosystemGraph';
 import FilterPanel from '@/components/FilterPanel';
 import DetailPanel from '@/components/DetailPanel';
 import UserMenu from '@/components/UserMenu';
 import ContributeDialog, { type ContributionKind } from '@/components/ContributeDialog';
-import { type Actor, type SectorType, type ResourceType, type TargetAudience, SECTOR_META } from '@/data/ecosystem';
+import GuideMeWizard from '@/components/GuideMeWizard';
+import { type Actor, type SectorType, type ResourceType, type TargetAudience, type Province, SECTOR_META } from '@/data/ecosystem';
 import { useEcosystemData } from '@/hooks/useEcosystemData';
 import { useAuth } from '@/hooks/useAuth';
+import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
 const ALL_SECTORS: SectorType[] = ['support', 'government', 'funders', 'enterprise', 'academia'];
@@ -24,6 +26,9 @@ export default function Index() {
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [contribKind, setContribKind] = useState<ContributionKind | undefined>(undefined);
   const [contribActorId, setContribActorId] = useState<string | null>(null);
+  const [hideSunsetted, setHideSunsetted] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [highlightIds, setHighlightIds] = useState<Set<string>>(new Set());
 
   const openContribute = useCallback((kind?: ContributionKind, actorId?: string | null) => {
     // Anonymous-allowed kinds skip the auth check
@@ -138,6 +143,9 @@ export default function Index() {
               </div>
             )}
           </div>
+          <Button onClick={() => setGuideOpen(true)} size="sm" variant="outline" className="h-7 text-xs gap-1.5">
+            <Sparkles size={12} /> Guide me
+          </Button>
           <UserMenu onSuggest={handleSuggest} />
         </div>
       </header>
@@ -148,6 +156,19 @@ export default function Index() {
         actors={actors}
         initialKind={contribKind}
         initialActorId={contribActorId}
+      />
+
+      <GuideMeWizard
+        open={guideOpen}
+        onOpenChange={setGuideOpen}
+        actors={actors}
+        onApplyToMap={(ids, filters) => {
+          setHighlightIds(new Set(ids));
+          if (filters.resources.length) setSelectedResources(filters.resources);
+          if (filters.audiences.length) setSelectedAudiences(filters.audiences);
+          if (filters.province) setSelectedProvince(filters.province);
+          if (ids.length > 0) toast.success(`Highlighted ${ids.length} matches on the map`);
+        }}
       />
 
       {/* Main */}
@@ -163,7 +184,17 @@ export default function Index() {
             onToggleResource={toggleResource}
             selectedAudiences={selectedAudiences}
             onToggleAudience={toggleAudience}
+            hideSunsetted={hideSunsetted}
+            onToggleHideSunsetted={() => setHideSunsetted(v => !v)}
           />
+          {highlightIds.size > 0 && (
+            <button
+              onClick={() => setHighlightIds(new Set())}
+              className="mt-3 w-full text-xs text-muted-foreground hover:text-foreground border border-border rounded px-2 py-1.5"
+            >
+              Clear Guide-me highlights ({highlightIds.size})
+            </button>
+          )}
         </aside>
 
         {/* Graph */}
@@ -175,6 +206,8 @@ export default function Index() {
             selectedProvince={selectedProvince}
             selectedResources={selectedResources}
             selectedAudiences={selectedAudiences}
+            hideSunsetted={hideSunsetted}
+            highlightIds={highlightIds}
             onNodeClick={handleNodeClick}
             selectedNode={selectedActor?.id ?? null}
           />

@@ -26,6 +26,9 @@ export type Database = {
           funding_types: Database["public"]["Enums"]["funding_type"][]
           id: string
           key_people: Json
+          last_url_check_status: number | null
+          last_url_checked_at: string | null
+          last_verified_at: string | null
           name: string
           org_type: Database["public"]["Enums"]["org_type"]
           province: string
@@ -49,6 +52,9 @@ export type Database = {
           funding_types?: Database["public"]["Enums"]["funding_type"][]
           id: string
           key_people?: Json
+          last_url_check_status?: number | null
+          last_url_checked_at?: string | null
+          last_verified_at?: string | null
           name: string
           org_type?: Database["public"]["Enums"]["org_type"]
           province: string
@@ -72,6 +78,9 @@ export type Database = {
           funding_types?: Database["public"]["Enums"]["funding_type"][]
           id?: string
           key_people?: Json
+          last_url_check_status?: number | null
+          last_url_checked_at?: string | null
+          last_verified_at?: string | null
           name?: string
           org_type?: Database["public"]["Enums"]["org_type"]
           province?: string
@@ -83,6 +92,45 @@ export type Database = {
           target_audience?: Database["public"]["Enums"]["target_audience"][]
           updated_at?: string
           url?: string | null
+        }
+        Relationships: []
+      }
+      collective_signups: {
+        Row: {
+          created_at: string
+          email: string
+          focus_areas: string[] | null
+          id: string
+          name: string | null
+          notes: string | null
+          org_name: string | null
+          province: string | null
+          source: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          focus_areas?: string[] | null
+          id?: string
+          name?: string | null
+          notes?: string | null
+          org_name?: string | null
+          province?: string | null
+          source?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          focus_areas?: string[] | null
+          id?: string
+          name?: string | null
+          notes?: string | null
+          org_name?: string | null
+          province?: string | null
+          source?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -260,6 +308,7 @@ export type Database = {
         | "partners"
         | "governs"
         | "incubates"
+        | "evolved_into"
       resource_type:
         | "funding"
         | "programs"
@@ -450,6 +499,7 @@ export const Constants = {
         "partners",
         "governs",
         "incubates",
+        "evolved_into",
       ],
       resource_type: [
         "funding",

@@ -25,11 +25,13 @@ interface Props {
   selectedProvince: string | null;
   selectedResources: ResourceType[];
   selectedAudiences: TargetAudience[];
+  hideSunsetted: boolean;
+  highlightIds?: Set<string>;
   onNodeClick: (actor: Actor | null) => void;
   selectedNode: string | null;
 }
 
-export default function EcosystemGraph({ actors, relationships, selectedSectors, selectedProvince, selectedResources, selectedAudiences, onNodeClick, selectedNode }: Props) {
+export default function EcosystemGraph({ actors, relationships, selectedSectors, selectedProvince, selectedResources, selectedAudiences, hideSunsetted, highlightIds, onNodeClick, selectedNode }: Props) {
   const graphRef = useRef<ForceGraphMethods<GraphNode>>(undefined);
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
@@ -48,6 +50,7 @@ export default function EcosystemGraph({ actors, relationships, selectedSectors,
   const filteredActors = actors.filter(a => {
     if (!selectedSectors.includes(a.sector)) return false;
     if (selectedProvince && a.province !== selectedProvince) return false;
+    if (hideSunsetted && (a.status === 'inactive' || a.status === 'evolved')) return false;
     if (selectedResources.length > 0) {
       if (!a.resources || !selectedResources.some(r => a.resources!.includes(r))) return false;
     }
@@ -83,8 +86,12 @@ export default function EcosystemGraph({ actors, relationships, selectedSectors,
 
   const paintNode = useCallback((node: GraphNode, ctx: CanvasRenderingContext2D) => {
     const size = Math.sqrt(node.val) * 5 + 4;
-    const color = SECTOR_META[node.sector].color;
     const isSelected = node.id === selectedNode;
+    const isInactive = node.actor.status === 'inactive' || node.actor.status === 'evolved';
+    const hasHighlight = highlightIds && highlightIds.size > 0;
+    const isMatch = !!highlightIds?.has(node.id);
+    const dimmed = hasHighlight && !isMatch;
+    const color = isInactive ? 'hsl(220, 10%, 45%)' : SECTOR_META[node.sector].color;
 
     if (isSelected) {
       ctx.shadowColor = color;
@@ -94,8 +101,15 @@ export default function EcosystemGraph({ actors, relationships, selectedSectors,
     ctx.beginPath();
     ctx.arc(node.x!, node.y!, size, 0, 2 * Math.PI);
     ctx.fillStyle = color;
-    ctx.globalAlpha = isSelected ? 1 : 0.85;
+    ctx.globalAlpha = isSelected ? 1 : dimmed ? 0.18 : isInactive ? 0.45 : 0.85;
     ctx.fill();
+
+    if (isMatch && !isSelected) {
+      ctx.strokeStyle = 'hsl(45, 95%, 60%)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
     ctx.globalAlpha = 1;
     ctx.shadowBlur = 0;
 
@@ -105,14 +119,16 @@ export default function EcosystemGraph({ actors, relationships, selectedSectors,
       ctx.stroke();
     }
 
-    const label = node.name;
+    const label = node.name + (isInactive ? ' ⚠' : '');
     const fontSize = isSelected ? 11 : 9;
-    ctx.font = `${fontSize}px 'Space Grotesk', sans-serif`;
+    ctx.font = `${isInactive ? 'italic ' : ''}${fontSize}px 'Space Grotesk', sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    ctx.fillStyle = isSelected ? 'hsl(210, 20%, 95%)' : 'hsl(210, 20%, 70%)';
+    ctx.globalAlpha = dimmed ? 0.3 : 1;
+    ctx.fillStyle = isSelected ? 'hsl(210, 20%, 95%)' : isInactive ? 'hsl(210, 10%, 50%)' : 'hsl(210, 20%, 70%)';
     ctx.fillText(label, node.x!, node.y! + size + 4);
-  }, [selectedNode]);
+    ctx.globalAlpha = 1;
+  }, [selectedNode, highlightIds]);
 
   const paintLink = useCallback((link: any, ctx: CanvasRenderingContext2D) => {
     ctx.beginPath();
