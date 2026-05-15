@@ -1,13 +1,15 @@
 import { useState, useCallback } from 'react';
-import { Search, Loader2, Plus } from 'lucide-react';
+import { Search, Loader2, Plus, Sparkles } from 'lucide-react';
 import EcosystemGraph from '@/components/EcosystemGraph';
 import FilterPanel from '@/components/FilterPanel';
 import DetailPanel from '@/components/DetailPanel';
 import UserMenu from '@/components/UserMenu';
 import ContributeDialog, { type ContributionKind } from '@/components/ContributeDialog';
-import { type Actor, type SectorType, type ResourceType, type TargetAudience, SECTOR_META } from '@/data/ecosystem';
+import GuideMeWizard from '@/components/GuideMeWizard';
+import { type Actor, type SectorType, type ResourceType, type TargetAudience, type Province, SECTOR_META } from '@/data/ecosystem';
 import { useEcosystemData } from '@/hooks/useEcosystemData';
 import { useAuth } from '@/hooks/useAuth';
+import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
 const ALL_SECTORS: SectorType[] = ['support', 'government', 'funders', 'enterprise', 'academia'];
@@ -24,6 +26,9 @@ export default function Index() {
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [contribKind, setContribKind] = useState<ContributionKind | undefined>(undefined);
   const [contribActorId, setContribActorId] = useState<string | null>(null);
+  const [hideSunsetted, setHideSunsetted] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [highlightIds, setHighlightIds] = useState<Set<string>>(new Set());
 
   const openContribute = useCallback((kind?: ContributionKind, actorId?: string | null) => {
     // Anonymous-allowed kinds skip the auth check
