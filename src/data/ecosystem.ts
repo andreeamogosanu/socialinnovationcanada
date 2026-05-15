@@ -31,7 +31,7 @@ export interface Actor {
 export interface Relationship {
   source: string;
   target: string;
-  type: 'funds' | 'supports' | 'partners' | 'governs' | 'incubates';
+  type: 'funds' | 'supports' | 'partners' | 'governs' | 'incubates' | 'evolved_into';
 }
 
 export const SECTOR_META: Record<SectorType, { label: string; color: string }> = {
