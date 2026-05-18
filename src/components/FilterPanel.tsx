@@ -61,6 +61,32 @@ const sectorDotClass: Record<SectorType, string> = {
 };
 
 export default function FilterPanel({ selectedSectors, onToggleSector, selectedProvince, onSelectProvince, selectedResources, onToggleResource, selectedAudiences, onToggleAudience, hideSunsetted, onToggleHideSunsetted }: Props) {
+  const [locating, setLocating] = useState(false);
+  const handleNearMe = () => {
+    if (!navigator.geolocation) {
+      toast.error('Geolocation not supported by this browser');
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        setLocating(false);
+        const p = provinceFromCoords(pos.coords.latitude, pos.coords.longitude);
+        if (p) {
+          onSelectProvince(p);
+          toast.success(`Filtered to ${PROVINCE_LABELS[p] ?? p}`);
+        } else {
+          toast.info('Location detected but outside Canadian provinces');
+        }
+      },
+      err => {
+        setLocating(false);
+        toast.error(err.message || 'Could not get your location');
+      },
+      { timeout: 8000, maximumAge: 300000 }
+    );
+  };
+
   return (
     <div className="glass-panel p-4 space-y-5">
       {/* Sectors */}
