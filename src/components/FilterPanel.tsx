@@ -20,7 +20,8 @@ const PROVINCE_BBOX: Partial<Record<Province, [number, number, number, number]>>
   NU: [60.0, 83.1, -120.0, -61.0],
 };
 function provinceFromCoords(lat: number, lng: number): Province | null {
-  for (const [p, [latMin, latMax, lngMin, lngMax]] of Object.entries(PROVINCE_BBOX) as [Province, [number, number, number, number]][]) {
+  for (const [p, box] of Object.entries(PROVINCE_BBOX) as [Province, [number, number, number, number]][]) {
+    const [latMin, latMax, lngMin, lngMax] = box;
     if (lat >= latMin && lat <= latMax && lng >= lngMin && lng <= lngMax) return p;
   }
   return null;
