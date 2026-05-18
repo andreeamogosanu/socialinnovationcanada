@@ -132,6 +132,14 @@ export default function FilterPanel({ selectedSectors, onToggleSector, selectedP
             <option key={key} value={key}>{label}</option>
           ))}
         </select>
+        <button
+          onClick={handleNearMe}
+          disabled={locating}
+          className="mt-2 w-full flex items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-foreground border border-border rounded px-2 py-1.5 transition-colors"
+        >
+          {locating ? <Loader2 size={12} className="animate-spin" /> : <MapPin size={12} />}
+          {locating ? 'Locating…' : 'Use my location'}
+        </button>
       </div>
 
       {/* Resources */}
