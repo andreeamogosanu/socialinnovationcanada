@@ -1,4 +1,31 @@
+import { useState } from 'react';
+import { MapPin, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { SECTOR_META, PROVINCE_LABELS, TARGET_AUDIENCE_LABELS, type SectorType, type Province, type ResourceType, type TargetAudience } from '@/data/ecosystem';
+
+// Rough bounding boxes for Canadian provinces/territories (lat min/max, lng min/max)
+const PROVINCE_BBOX: Record<Province, [number, number, number, number]> = {
+  BC: [48.3, 60.0, -139.1, -114.0],
+  AB: [49.0, 60.0, -120.0, -110.0],
+  SK: [49.0, 60.0, -110.0, -101.4],
+  MB: [49.0, 60.0, -102.0, -89.0],
+  ON: [41.7, 56.9, -95.2, -74.3],
+  QC: [44.99, 62.6, -79.8, -57.1],
+  NB: [44.6, 48.1, -69.1, -63.8],
+  NS: [43.4, 47.0, -66.4, -59.7],
+  PE: [45.9, 47.1, -64.4, -62.0],
+  NL: [46.6, 60.4, -67.8, -52.6],
+  YT: [60.0, 70.0, -141.0, -123.8],
+  NT: [60.0, 78.8, -136.5, -102.0],
+  NU: [60.0, 83.1, -120.0, -61.0],
+};
+function provinceFromCoords(lat: number, lng: number): Province | null {
+  for (const [p, [latMin, latMax, lngMin, lngMax]] of Object.entries(PROVINCE_BBOX) as [Province, [number, number, number, number]][]) {
+    if (lat >= latMin && lat <= latMax && lng >= lngMin && lng <= lngMax) return p;
+  }
+  return null;
+}
+
 
 const RESOURCE_LABELS: Record<ResourceType, string> = {
   funding: '💰 Funding',
