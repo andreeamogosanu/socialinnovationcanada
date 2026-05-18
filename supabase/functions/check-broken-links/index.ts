@@ -12,10 +12,22 @@ Deno.serve(async (req) => {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const admin = createClient(supabaseUrl, serviceKey);
 
-  const { data: actors, error } = await admin
+  const url = new URL(req.url);
+  const limit = parseInt(url.searchParams.get("limit") ?? "60", 10);
+  const force = url.searchParams.get("force") === "1";
+
+  let query = admin
     .from("actors")
     .select("id, name, url, status")
     .not("url", "is", null);
+
+  if (!force) {
+    // Only re-check rows older than 7 days (or never checked)
+    const cutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    query = query.or(`last_url_checked_at.is.null,last_url_checked_at.lt.${cutoff}`);
+  }
+
+  const { data: actors, error } = await query.limit(limit);
 
   if (error) {
     return new Response(JSON.stringify({ error: error.message }), {
@@ -24,30 +36,23 @@ Deno.serve(async (req) => {
     });
   }
 
-  let checked = 0;
-  let broken = 0;
-  const flagged: { id: string; status: number; url: string }[] = [];
-
-  for (const a of actors ?? []) {
-    if (!a.url) continue;
-    checked++;
+  async function checkOne(a: { id: string; name: string; url: string; status: string }) {
     let status = 0;
-    try {
-      const res = await Promise.race([
-        fetch(a.url, { method: "HEAD", redirect: "follow", headers: { "User-Agent": "EcosystemMapBot/1.0" } }),
-        new Promise<Response>((_, rej) => setTimeout(() => rej(new Error("timeout")), 8000)),
+    const tryFetch = async (method: "HEAD" | "GET") => {
+      return await Promise.race([
+        fetch(a.url, { method, redirect: "follow", headers: { "User-Agent": "EcosystemMapBot/1.0" } }),
+        new Promise<Response>((_, rej) => setTimeout(() => rej(new Error("timeout")), 6000)),
       ]) as Response;
+    };
+    try {
+      const res = await tryFetch("HEAD");
       status = res.status;
-      // Some sites reject HEAD; retry with GET
-      if (status === 405 || status === 403 || status === 501) {
-        const r2 = await Promise.race([
-          fetch(a.url, { method: "GET", redirect: "follow", headers: { "User-Agent": "EcosystemMapBot/1.0" } }),
-          new Promise<Response>((_, rej) => setTimeout(() => rej(new Error("timeout")), 8000)),
-        ]) as Response;
+      if ([405, 403, 501].includes(status)) {
+        const r2 = await tryFetch("GET");
         status = r2.status;
       }
     } catch {
-      status = 0; // network error / timeout
+      status = 0;
     }
 
     await admin
@@ -57,10 +62,6 @@ Deno.serve(async (req) => {
 
     const isBroken = status === 0 || status === 404 || status === 410 || status >= 500;
     if (isBroken && a.status === "active") {
-      broken++;
-      flagged.push({ id: a.id, status, url: a.url });
-
-      // Avoid duplicate pending suggestions
       const { data: existing } = await admin
         .from("suggestions")
         .select("id")
@@ -78,10 +79,22 @@ Deno.serve(async (req) => {
           note: `Automated check: ${a.name} returned HTTP ${status || "network error"}`,
         });
       }
+      return { id: a.id, status, url: a.url, broken: true };
     }
+    return { id: a.id, status, url: a.url, broken: false };
   }
 
-  return new Response(JSON.stringify({ checked, broken, flagged }), {
+  // Process in parallel batches of 10
+  const results: Array<{ id: string; status: number; url: string; broken: boolean }> = [];
+  const BATCH = 10;
+  for (let i = 0; i < (actors?.length ?? 0); i += BATCH) {
+    const chunk = (actors ?? []).slice(i, i + BATCH);
+    const out = await Promise.all(chunk.map(checkOne));
+    results.push(...out);
+  }
+
+  const flagged = results.filter(r => r.broken);
+  return new Response(JSON.stringify({ checked: results.length, broken: flagged.length, flagged }), {
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 });
