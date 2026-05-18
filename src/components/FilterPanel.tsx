@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { SECTOR_META, PROVINCE_LABELS, TARGET_AUDIENCE_LABELS, type SectorType, type Province, type ResourceType, type TargetAudience } from '@/data/ecosystem';
 
 // Rough bounding boxes for Canadian provinces/territories (lat min/max, lng min/max)
-const PROVINCE_BBOX: Record<Province, [number, number, number, number]> = {
+const PROVINCE_BBOX: Partial<Record<Province, [number, number, number, number]>> = {
   BC: [48.3, 60.0, -139.1, -114.0],
   AB: [49.0, 60.0, -120.0, -110.0],
   SK: [49.0, 60.0, -110.0, -101.4],
