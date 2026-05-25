@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
-import { Search, Loader2, Plus, Sparkles } from 'lucide-react';
+import { Search, Loader2, Plus, Sparkles, Network, Map as MapIcon } from 'lucide-react';
 import EcosystemGraph from '@/components/EcosystemGraph';
+import CanadaMap from '@/components/CanadaMap';
 import FilterPanel from '@/components/FilterPanel';
 import DetailPanel from '@/components/DetailPanel';
 import UserMenu from '@/components/UserMenu';
@@ -30,6 +31,7 @@ export default function Index() {
   const [hideSunsetted, setHideSunsetted] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [highlightIds, setHighlightIds] = useState<Set<string>>(new Set());
+  const [viewMode, setViewMode] = useState<'graph' | 'map'>('graph');
 
   const openContribute = useCallback((kind?: ContributionKind, actorId?: string | null) => {
     // Anonymous-allowed kinds skip the auth check
@@ -203,21 +205,50 @@ export default function Index() {
           )}
         </aside>
 
-        {/* Graph */}
-        <main className="flex-1 min-w-0">
-          <EcosystemGraph
-            actors={actors}
-            relationships={relationships}
-            selectedSectors={selectedSectors}
-            selectedProvince={selectedProvince}
-            selectedResources={selectedResources}
-            selectedAudiences={selectedAudiences}
-            selectedStages={selectedStages}
-            hideSunsetted={hideSunsetted}
-            highlightIds={highlightIds}
-            onNodeClick={handleNodeClick}
-            selectedNode={selectedActor?.id ?? null}
-          />
+        {/* Graph or Map */}
+        <main className="flex-1 min-w-0 relative">
+          <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[1000] flex items-center bg-card/80 backdrop-blur border border-border rounded-md p-0.5 shadow-lg">
+            <button
+              onClick={() => setViewMode('graph')}
+              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs rounded transition-colors ${viewMode === 'graph' ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+            >
+              <Network size={12} /> Network
+            </button>
+            <button
+              onClick={() => setViewMode('map')}
+              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs rounded transition-colors ${viewMode === 'map' ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+            >
+              <MapIcon size={12} /> Canada Map
+            </button>
+          </div>
+          {viewMode === 'graph' ? (
+            <EcosystemGraph
+              actors={actors}
+              relationships={relationships}
+              selectedSectors={selectedSectors}
+              selectedProvince={selectedProvince}
+              selectedResources={selectedResources}
+              selectedAudiences={selectedAudiences}
+              selectedStages={selectedStages}
+              hideSunsetted={hideSunsetted}
+              highlightIds={highlightIds}
+              onNodeClick={handleNodeClick}
+              selectedNode={selectedActor?.id ?? null}
+            />
+          ) : (
+            <CanadaMap
+              actors={actors}
+              selectedSectors={selectedSectors}
+              selectedProvince={selectedProvince}
+              selectedResources={selectedResources}
+              selectedAudiences={selectedAudiences}
+              selectedStages={selectedStages}
+              hideSunsetted={hideSunsetted}
+              highlightIds={highlightIds}
+              onNodeClick={handleNodeClick}
+              selectedNode={selectedActor?.id ?? null}
+            />
+          )}
         </main>
 
         {/* Detail panel */}
