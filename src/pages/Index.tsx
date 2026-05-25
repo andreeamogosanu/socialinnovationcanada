@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
-import { Search, Loader2, Plus, Sparkles } from 'lucide-react';
+import { Search, Loader2, Plus, Sparkles, Network, Map as MapIcon } from 'lucide-react';
 import EcosystemGraph from '@/components/EcosystemGraph';
+import CanadaMap from '@/components/CanadaMap';
 import FilterPanel from '@/components/FilterPanel';
 import DetailPanel from '@/components/DetailPanel';
 import UserMenu from '@/components/UserMenu';
@@ -30,6 +31,7 @@ export default function Index() {
   const [hideSunsetted, setHideSunsetted] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [highlightIds, setHighlightIds] = useState<Set<string>>(new Set());
+  const [viewMode, setViewMode] = useState<'graph' | 'map'>('graph');
 
   const openContribute = useCallback((kind?: ContributionKind, actorId?: string | null) => {
     // Anonymous-allowed kinds skip the auth check
