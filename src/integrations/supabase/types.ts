@@ -35,6 +35,7 @@ export type Database = {
           resource_links: Json
           resources: Database["public"]["Enums"]["resource_type"][]
           sector: Database["public"]["Enums"]["sector_type"]
+          stage: Database["public"]["Enums"]["venture_stage"] | null
           status: Database["public"]["Enums"]["org_status"]
           tags: string[]
           target_audience: Database["public"]["Enums"]["target_audience"][]
@@ -61,6 +62,7 @@ export type Database = {
           resource_links?: Json
           resources?: Database["public"]["Enums"]["resource_type"][]
           sector: Database["public"]["Enums"]["sector_type"]
+          stage?: Database["public"]["Enums"]["venture_stage"] | null
           status?: Database["public"]["Enums"]["org_status"]
           tags?: string[]
           target_audience?: Database["public"]["Enums"]["target_audience"][]
@@ -87,6 +89,7 @@ export type Database = {
           resource_links?: Json
           resources?: Database["public"]["Enums"]["resource_type"][]
           sector?: Database["public"]["Enums"]["sector_type"]
+          stage?: Database["public"]["Enums"]["venture_stage"] | null
           status?: Database["public"]["Enums"]["org_status"]
           tags?: string[]
           target_audience?: Database["public"]["Enums"]["target_audience"][]
@@ -345,6 +348,13 @@ export type Database = {
         | "rural"
         | "francophone"
         | "disability"
+      venture_stage:
+        | "idea"
+        | "community"
+        | "preseed"
+        | "seed_a"
+        | "seed_b"
+        | "growth"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -540,6 +550,14 @@ export const Constants = {
         "rural",
         "francophone",
         "disability",
+      ],
+      venture_stage: [
+        "idea",
+        "community",
+        "preseed",
+        "seed_a",
+        "seed_b",
+        "growth",
       ],
     },
   },
