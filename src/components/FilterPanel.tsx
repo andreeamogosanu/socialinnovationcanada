@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { MapPin, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { SECTOR_META, PROVINCE_LABELS, TARGET_AUDIENCE_LABELS, type SectorType, type Province, type ResourceType, type TargetAudience } from '@/data/ecosystem';
+import { SECTOR_META, PROVINCE_LABELS, TARGET_AUDIENCE_LABELS, VENTURE_STAGE_LABELS, type SectorType, type Province, type ResourceType, type TargetAudience, type VentureStage } from '@/data/ecosystem';
 
 // Rough bounding boxes for Canadian provinces/territories (lat min/max, lng min/max)
 const PROVINCE_BBOX: Partial<Record<Province, [number, number, number, number]>> = {
@@ -48,6 +48,8 @@ interface Props {
   onToggleResource: (resource: ResourceType) => void;
   selectedAudiences: TargetAudience[];
   onToggleAudience: (audience: TargetAudience) => void;
+  selectedStages: VentureStage[];
+  onToggleStage: (stage: VentureStage) => void;
   hideSunsetted: boolean;
   onToggleHideSunsetted: () => void;
 }
@@ -60,7 +62,7 @@ const sectorDotClass: Record<SectorType, string> = {
   academia: 'sector-dot-academia',
 };
 
-export default function FilterPanel({ selectedSectors, onToggleSector, selectedProvince, onSelectProvince, selectedResources, onToggleResource, selectedAudiences, onToggleAudience, hideSunsetted, onToggleHideSunsetted }: Props) {
+export default function FilterPanel({ selectedSectors, onToggleSector, selectedProvince, onSelectProvince, selectedResources, onToggleResource, selectedAudiences, onToggleAudience, selectedStages, onToggleStage, hideSunsetted, onToggleHideSunsetted }: Props) {
   const [locating, setLocating] = useState(false);
   const handleNearMe = () => {
     if (!navigator.geolocation) {
@@ -173,6 +175,27 @@ export default function FilterPanel({ selectedSectors, onToggleSector, selectedP
               <button
                 key={key}
                 onClick={() => onToggleAudience(key)}
+                className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded text-xs transition-all ${
+                  active ? 'text-foreground bg-secondary' : 'text-muted-foreground hover:text-foreground/70'
+                }`}
+              >
+                <span className="truncate text-left">{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Venture Stage */}
+      <div className="border-t border-border pt-4">
+        <h3 className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-3">Stage</h3>
+        <div className="space-y-1.5">
+          {(Object.entries(VENTURE_STAGE_LABELS) as [VentureStage, string][]).map(([key, label]) => {
+            const active = selectedStages.includes(key);
+            return (
+              <button
+                key={key}
+                onClick={() => onToggleStage(key)}
                 className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded text-xs transition-all ${
                   active ? 'text-foreground bg-secondary' : 'text-muted-foreground hover:text-foreground/70'
                 }`}
