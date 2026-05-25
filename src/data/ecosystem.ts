@@ -5,6 +5,7 @@ export type ResourceType = 'funding' | 'programs' | 'events' | 'reports' | 'work
 export type FundingType = 'grants' | 'earned_revenue' | 'hybrid' | 'government' | 'corporate' | 'philanthropy' | 'investment';
 export type OrgType = 'organization' | 'incubator' | 'accelerator' | 'conference' | 'network' | 'lab' | 'fund' | 'program';
 export type TargetAudience = 'general' | 'women' | 'black' | 'indigenous' | 'immigrant' | 'youth' | 'lgbtq' | 'rural' | 'francophone' | 'disability';
+export type VentureStage = 'idea' | 'community' | 'preseed' | 'seed_a' | 'seed_b' | 'growth';
 
 export interface Actor {
   id: string;
@@ -26,7 +27,17 @@ export interface Actor {
   resources?: ResourceType[];
   resourceLinks?: Record<string, string>; // maps resource type or label to URL
   targetAudience?: TargetAudience[];
+  stage?: VentureStage;
 }
+
+export const VENTURE_STAGE_LABELS: Record<VentureStage, string> = {
+  idea: '💡 Idea',
+  community: '🤝 Looking for community',
+  preseed: '🌱 Pre-seed',
+  seed_a: '🚀 Seed A',
+  seed_b: '📈 Seed B',
+  growth: '🌳 Growth / Scale',
+};
 
 export interface Relationship {
   source: string;

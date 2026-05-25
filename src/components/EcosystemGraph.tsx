@@ -1,6 +1,6 @@
 import { useRef, useEffect, useCallback, useState } from 'react';
 import ForceGraph2D, { type ForceGraphMethods } from 'react-force-graph-2d';
-import { SECTOR_META, type Actor, type Relationship, type SectorType, type ResourceType, type TargetAudience } from '@/data/ecosystem';
+import { SECTOR_META, type Actor, type Relationship, type SectorType, type ResourceType, type TargetAudience, type VentureStage } from '@/data/ecosystem';
 
 interface GraphNode {
   id: string;
@@ -25,13 +25,14 @@ interface Props {
   selectedProvince: string | null;
   selectedResources: ResourceType[];
   selectedAudiences: TargetAudience[];
+  selectedStages: VentureStage[];
   hideSunsetted: boolean;
   highlightIds?: Set<string>;
   onNodeClick: (actor: Actor | null) => void;
   selectedNode: string | null;
 }
 
-export default function EcosystemGraph({ actors, relationships, selectedSectors, selectedProvince, selectedResources, selectedAudiences, hideSunsetted, highlightIds, onNodeClick, selectedNode }: Props) {
+export default function EcosystemGraph({ actors, relationships, selectedSectors, selectedProvince, selectedResources, selectedAudiences, selectedStages, hideSunsetted, highlightIds, onNodeClick, selectedNode }: Props) {
   const graphRef = useRef<ForceGraphMethods<GraphNode>>(undefined);
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
@@ -56,6 +57,9 @@ export default function EcosystemGraph({ actors, relationships, selectedSectors,
     }
     if (selectedAudiences.length > 0) {
       if (!a.targetAudience || !selectedAudiences.some(ta => a.targetAudience!.includes(ta))) return false;
+    }
+    if (selectedStages.length > 0) {
+      if (!a.stage || !selectedStages.includes(a.stage)) return false;
     }
     return true;
   });
@@ -140,7 +144,7 @@ export default function EcosystemGraph({ actors, relationships, selectedSectors,
   }, []);
 
   return (
-    <div ref={containerRef} className="w-full h-full" style={{ background: 'hsl(220, 20%, 5%)' }}>
+    <div ref={containerRef} className="w-full h-full" style={{ background: 'radial-gradient(ellipse at center, hsl(0, 45%, 8%) 0%, hsl(0, 55%, 4%) 80%)' }}>
       <ForceGraph2D
         ref={graphRef}
         graphData={graphData}

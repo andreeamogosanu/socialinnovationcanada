@@ -22,6 +22,7 @@ function mapDbActorToActor(row: Tables<'actors'>): Actor {
     resources: (row.resources as Actor['resources']) ?? [],
     resourceLinks: (row.resource_links as Record<string, string>) ?? {},
     targetAudience: (row.target_audience as Actor['targetAudience']) ?? ['general'],
+    stage: ((row as any).stage as Actor['stage']) ?? undefined,
     keyPeople: (row.key_people as Actor['keyPeople']) ?? [],
     contact: (row.contact as Actor['contact']) ?? {},
   };
