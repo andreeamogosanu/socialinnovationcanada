@@ -6,7 +6,7 @@ import DetailPanel from '@/components/DetailPanel';
 import UserMenu from '@/components/UserMenu';
 import ContributeDialog, { type ContributionKind } from '@/components/ContributeDialog';
 import GuideMeWizard from '@/components/GuideMeWizard';
-import { type Actor, type SectorType, type ResourceType, type TargetAudience, type Province, SECTOR_META } from '@/data/ecosystem';
+import { type Actor, type SectorType, type ResourceType, type TargetAudience, type VentureStage, type Province, SECTOR_META } from '@/data/ecosystem';
 import { useEcosystemData } from '@/hooks/useEcosystemData';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
@@ -23,6 +23,7 @@ export default function Index() {
   const [search, setSearch] = useState('');
   const [selectedResources, setSelectedResources] = useState<ResourceType[]>([]);
   const [selectedAudiences, setSelectedAudiences] = useState<TargetAudience[]>([]);
+  const [selectedStages, setSelectedStages] = useState<VentureStage[]>([]);
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [contribKind, setContribKind] = useState<ContributionKind | undefined>(undefined);
   const [contribActorId, setContribActorId] = useState<string | null>(null);
@@ -52,6 +53,9 @@ export default function Index() {
 
   const toggleAudience = useCallback((a: TargetAudience) => {
     setSelectedAudiences(prev => prev.includes(a) ? prev.filter(x => x !== a) : [...prev, a]);
+  }, []);
+  const toggleStage = useCallback((s: VentureStage) => {
+    setSelectedStages(prev => prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s]);
   }, []);
   const toggleSector = useCallback((sector: SectorType) => {
     setSelectedSectors(prev =>
@@ -184,6 +188,8 @@ export default function Index() {
             onToggleResource={toggleResource}
             selectedAudiences={selectedAudiences}
             onToggleAudience={toggleAudience}
+            selectedStages={selectedStages}
+            onToggleStage={toggleStage}
             hideSunsetted={hideSunsetted}
             onToggleHideSunsetted={() => setHideSunsetted(v => !v)}
           />
@@ -206,6 +212,7 @@ export default function Index() {
             selectedProvince={selectedProvince}
             selectedResources={selectedResources}
             selectedAudiences={selectedAudiences}
+            selectedStages={selectedStages}
             hideSunsetted={hideSunsetted}
             highlightIds={highlightIds}
             onNodeClick={handleNodeClick}
