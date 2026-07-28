@@ -22,7 +22,26 @@ export const CITY_COORDS: Record<string, [number, number]> = {
   London: [42.9849, -81.2453],
   'Rivière-du-Loup': [47.8278, -69.5394],
   Banff: [51.1784, -115.5708],
+  Brampton: [43.7315, -79.7624],
+  Charlottetown: [46.2382, -63.1311],
+  'Coast Salish Traditional Territories': [49.2827, -123.1207],
+  Dryden: [49.7797, -92.8375],
+  'Happy Valley-Goose Bay': [53.3017, -60.3261],
+  Kitchener: [43.4516, -80.4925],
+  Orillia: [44.6084, -79.4197],
+  'Port Alberni': [49.2339, -124.8055],
+  'Prince George': [53.9171, -122.7497],
+  'Prince Rupert': [54.3150, -130.3208],
+  Regina: [50.4452, -104.6189],
+  'Saint John': [45.2733, -66.0633],
+  Surrey: [49.1913, -122.8490],
+  Sydney: [46.1368, -60.1942],
+  'Thunder Bay': [48.3809, -89.2477],
+  Wendake: [46.8564, -71.3556],
+  'West Vancouver': [49.3286, -123.1601],
+  Yellowknife: [62.4540, -114.3718],
 };
+
 
 // Province centroids (fallback when city is unknown)
 export const PROVINCE_CENTROID: Record<string, [number, number]> = {
