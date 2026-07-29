@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Tooltip, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { SECTOR_META, type Actor, type SectorType, type ResourceType, type TargetAudience, type VentureStage } from '@/data/ecosystem';
