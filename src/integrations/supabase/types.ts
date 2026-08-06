@@ -348,6 +348,7 @@ export type Database = {
         | "rural"
         | "francophone"
         | "disability"
+        | "neurodivergent"
       venture_stage:
         | "idea"
         | "community"
@@ -550,6 +551,7 @@ export const Constants = {
         "rural",
         "francophone",
         "disability",
+        "neurodivergent",
       ],
       venture_stage: [
         "idea",
