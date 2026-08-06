@@ -4,7 +4,7 @@ export type OrgStatus = 'active' | 'inactive' | 'evolved';
 export type ResourceType = 'funding' | 'programs' | 'events' | 'reports' | 'workspace' | 'advisory' | 'online_platform' | 'curriculum';
 export type FundingType = 'grants' | 'earned_revenue' | 'hybrid' | 'government' | 'corporate' | 'philanthropy' | 'investment';
 export type OrgType = 'organization' | 'incubator' | 'accelerator' | 'conference' | 'network' | 'lab' | 'fund' | 'program';
-export type TargetAudience = 'general' | 'women' | 'black' | 'indigenous' | 'immigrant' | 'youth' | 'lgbtq' | 'rural' | 'francophone' | 'disability';
+export type TargetAudience = 'general' | 'women' | 'black' | 'indigenous' | 'immigrant' | 'youth' | 'lgbtq' | 'rural' | 'francophone' | 'disability' | 'neurodivergent';
 export type VentureStage = 'idea' | 'community' | 'preseed' | 'seed_a' | 'seed_b' | 'growth';
 
 export interface Actor {
@@ -69,8 +69,9 @@ export const TARGET_AUDIENCE_LABELS: Record<TargetAudience, string> = {
   youth: '🧑‍🎓 Youth',
   lgbtq: '🏳️‍🌈 2SLGBTQIA+',
   rural: '🌾 Rural / Remote',
-  francophone: '🇫🇷 Francophone',
-  disability: '♿ Disability',
+  francophone: '⚜️ Francophone',
+  disability: '♿ Disabled / Accessibility',
+  neurodivergent: '🧠 Neurodivergent',
 };
 
 export const ORG_TYPE_LABELS: Record<OrgType, string> = {
