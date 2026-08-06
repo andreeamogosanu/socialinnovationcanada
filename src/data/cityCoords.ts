@@ -2,6 +2,7 @@
 // Covers every city currently present in the actors table; add more as needed.
 export const CITY_COORDS: Record<string, [number, number]> = {
   Bracebridge: [45.0398, -79.3103],
+  "Fogo Island": [49.6667, -54.1833],
   "Corner Brook": [48.9500, -57.9522],
   Gananoque: [44.3301, -76.1650],
   Haliburton: [45.0501, -78.5100],
