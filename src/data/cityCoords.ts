@@ -61,6 +61,9 @@ export const CITY_COORDS: Record<string, [number, number]> = {
   Wendake: [46.8564, -71.3556],
   'West Vancouver': [49.3286, -123.1601],
   Yellowknife: [62.4540, -114.3718],
+  Windsor: [42.3149, -83.0364],
+  Whitehorse: [60.7212, -135.0568],
+  Oakville: [43.4675, -79.6877],
 };
 
 
