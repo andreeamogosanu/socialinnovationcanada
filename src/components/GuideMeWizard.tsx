@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, ExternalLink, Sparkles, Mail } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ExternalLink, Sparkles, MapPin } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,8 +12,6 @@ import {
   TARGET_AUDIENCE_LABELS,
   PROVINCE_LABELS,
 } from '@/data/ecosystem';
-import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
 
 type Stage = 'idea' | 'pilot' | 'scaling' | 'mature';
 type Lang = 'en' | 'fr' | 'either';
@@ -43,7 +41,6 @@ interface Answers {
   focus: string;
   province: Province | 'any';
   language: Lang;
-  joinCollective: boolean | null;
 }
 
 const EMPTY: Answers = {
@@ -53,7 +50,6 @@ const EMPTY: Answers = {
   focus: '',
   province: 'any',
   language: 'either',
-  joinCollective: null,
 };
 
 interface Props {
@@ -61,20 +57,18 @@ interface Props {
   onOpenChange: (v: boolean) => void;
   actors: Actor[];
   onApplyToMap: (matchIds: string[], filters: { resources: ResourceType[]; audiences: TargetAudience[]; province: Province | null }) => void;
+  /** Opens the contribution flow so the user can suggest their own org for listing. */
+  onSuggestListing?: () => void;
 }
 
-const STEPS = ['Resources', 'Identity', 'Stage & Focus', 'Region & Language', 'Collective', 'Your Matches'] as const;
+const STEPS = ['Resources', 'Identity', 'Stage & Focus', 'Region & Language', 'Get Listed', 'Your Matches'] as const;
 
-export default function GuideMeWizard({ open, onOpenChange, actors, onApplyToMap }: Props) {
+export default function GuideMeWizard({ open, onOpenChange, actors, onApplyToMap, onSuggestListing }: Props) {
   const [step, setStep] = useState(0);
   const [a, setA] = useState<Answers>(EMPTY);
   const [showPathway, setShowPathway] = useState(false);
-  const [signupEmail, setSignupEmail] = useState('');
-  const [signupName, setSignupName] = useState('');
-  const [signupSubmitting, setSignupSubmitting] = useState(false);
-  const [signupDone, setSignupDone] = useState(false);
 
-  const reset = () => { setStep(0); setA(EMPTY); setShowPathway(false); setSignupEmail(''); setSignupName(''); setSignupDone(false); };
+  const reset = () => { setStep(0); setA(EMPTY); setShowPathway(false); };
 
   const matches = useMemo(() => {
     if (step < STEPS.length - 1) return [];
