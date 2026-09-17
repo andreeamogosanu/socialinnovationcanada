@@ -40,7 +40,7 @@ This is the step everyone skips, and it's the one that decides whether the map i
 ### Part 5 — Seed, then enrich, then let the map argue with you (2 min)
 
 - **Seeded from documents, not from the web.** A Canadian venture funds document, then a curated WEKH slice (124 organizations, plus 40 overlaps enriched), then ~57 from mission-aligned publication domains, then community foundations — national body first, then 23 local and regional foundations, each linked to the national one so the graph shows the structure rather than a pile.
-- **Every pass verified.** 376 of 384 have a live URL. Each addition means checking the site loads, the city is right, the coordinates exist, and the sector and tags are consistent with the taxonomy. Slow on purpose.
+- **Every pass verified.** 376 of 384 carry a URL, and a scheduled job re-checks them all. Each addition means checking the site loads, the city is right, the coordinates exist, and the sector and tags are consistent with the taxonomy. Slow on purpose.
 - **The map then told me what was missing.** I looked at the tech and research side and there were *no* AI-for-good labs, *no* research institutes at all. That gap is what produced Mila, the Vector Institute, Amii, CIFAR, IVADO, the Brookfield Institute, the Digital Justice Lab, and others. Nonprofits were similarly absent — that's what pushed the scope from *social innovation* to **social impact** and brought in Imagine Canada, ONN, CCVO, CanadaHelps, Philanthropic Foundations Canada.
 - Community foundations went from one lonely node to a 24-node network once I looked for the pattern instead of the organization.
 - Say it: *"That's the payoff. The map stops being a list of what I put in and starts telling me what I failed to notice."*
