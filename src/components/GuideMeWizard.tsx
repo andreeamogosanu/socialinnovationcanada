@@ -139,35 +139,6 @@ export default function GuideMeWizard({ open, onOpenChange, actors, onApplyToMap
   const next = () => setStep(s => Math.min(s + 1, STEPS.length - 1));
   const back = () => setStep(s => Math.max(s - 1, 0));
 
-  const submitCollectiveSignup = async () => {
-    const email = signupEmail.trim();
-    if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-      toast.error('Please enter a valid email');
-      return;
-    }
-    setSignupSubmitting(true);
-    const { error } = await supabase.from('collective_signups').insert({
-      email,
-      name: signupName.trim() || null,
-      province: a.province === 'any' ? null : a.province,
-      focus_areas: a.focus ? [a.focus] : [],
-      source: 'guide_wizard',
-      notes: `Stage: ${a.stage ?? 'n/a'} | Audiences: ${a.audiences.join(', ')} | Resources: ${a.resources.join(', ')}`,
-    });
-    setSignupSubmitting(false);
-    if (error) {
-      if (error.code === '23505') {
-        toast.success("You're already on the list — thanks!");
-        setSignupDone(true);
-      } else {
-        toast.error('Could not save signup: ' + error.message);
-      }
-      return;
-    }
-    setSignupDone(true);
-    toast.success('Thanks! We\'ll be in touch about ReStruct.');
-  };
-
   const applyAndClose = () => {
     onApplyToMap(
       matches.map(m => m.actor.id),
