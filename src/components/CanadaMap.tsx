@@ -78,7 +78,7 @@ export default function CanadaMap({
         center={[58.0, -96.0]}
         zoom={4}
         minZoom={3}
-        maxZoom={12}
+        maxZoom={18}
         style={{ width: '100%', height: '100%', background: 'hsl(0, 55%, 4%)' }}
         worldCopyJump={false}
       >
