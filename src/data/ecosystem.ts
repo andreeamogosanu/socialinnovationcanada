@@ -28,6 +28,9 @@ export interface Actor {
   resourceLinks?: Record<string, string>; // maps resource type or label to URL
   targetAudience?: TargetAudience[];
   stage?: VentureStage;
+  address?: string;
+  latitude?: number;
+  longitude?: number;
 }
 
 export const VENTURE_STAGE_LABELS: Record<VentureStage, string> = {
