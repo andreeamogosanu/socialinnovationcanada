@@ -259,9 +259,9 @@ export default function GuideMeWizard({ open, onOpenChange, actors, onApplyToMap
         {step === 4 && (
           <div className="space-y-4">
             <div className="rounded border border-border p-4 bg-secondary/30">
-              <h4 className="text-sm font-semibold mb-1">Run an organization yourself?</h4>
+              <h4 className="text-sm font-semibold mb-1">Would you like to join the community?</h4>
               <p className="text-xs text-muted-foreground">
-                You can ask to be listed on the Canadian social innovation map so others can find you. Every suggestion is reviewed against our inclusion criteria:
+                If you run or support a social innovation organization, add it to the map so others can find you. Every suggestion is reviewed against our inclusion criteria:
               </p>
               <ul className="text-xs text-muted-foreground mt-2 space-y-1.5 list-none">
                 <li className="flex gap-2"><Check size={12} className="text-primary shrink-0 mt-0.5" /> Your work challenges or changes systemic routines, resource flows, or beliefs — not just direct service.</li>
@@ -271,7 +271,7 @@ export default function GuideMeWizard({ open, onOpenChange, actors, onApplyToMap
             </div>
             {onSuggestListing && (
               <Button onClick={() => { onOpenChange(false); onSuggestListing(); }} variant="outline" className="w-full gap-1.5">
-                <MapPin size={14} /> Suggest my organization for the map
+                <MapPin size={14} /> Add my organization to the map
               </Button>
             )}
             <p className="text-[10px] text-muted-foreground">Not a fit yet? Skip ahead — the map is still yours to explore.</p>
