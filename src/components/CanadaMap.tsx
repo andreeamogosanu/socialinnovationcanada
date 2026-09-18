@@ -62,7 +62,7 @@ export default function CanadaMap({
     return true;
   }), [actors, selectedSectors, selectedProvince, selectedResources, selectedAudiences, selectedStages, hideSunsetted]);
 
-  // Group by city for jitter offsets
+  // Group by city for jitter offsets; actors with a geocoded address use their real location
   const bucket = new Map<string, Actor[]>();
   filtered.forEach(a => {
     const key = `${a.city}|${a.province}`;
@@ -78,7 +78,7 @@ export default function CanadaMap({
         center={[58.0, -96.0]}
         zoom={4}
         minZoom={3}
-        maxZoom={12}
+        maxZoom={18}
         style={{ width: '100%', height: '100%', background: 'hsl(0, 55%, 4%)' }}
         worldCopyJump={false}
       >
@@ -90,7 +90,8 @@ export default function CanadaMap({
         {Array.from(bucket.entries()).flatMap(([key, group]) => {
           const [baseLat, baseLng] = coordsFor(group[0].city, group[0].province);
           return group.map((a, i) => {
-            const [lat, lng] = jitter(baseLat, baseLng, i, group.length);
+            const hasExact = typeof a.latitude === 'number' && typeof a.longitude === 'number';
+            const [lat, lng] = hasExact ? [a.latitude!, a.longitude!] : jitter(baseLat, baseLng, i, group.length);
             const isInactive = a.status === 'inactive' || a.status === 'evolved';
             const isMatch = !!highlightIds?.has(a.id);
             const dimmed = hasHighlight && !isMatch;
@@ -115,7 +116,7 @@ export default function CanadaMap({
                     {a.name}
                     {isInactive && ' ⚠'}
                     <br />
-                    <span style={{ opacity: 0.7 }}>{a.city}, {a.province}</span>
+                    <span style={{ opacity: 0.7 }}>{a.address ? `${a.address}, ` : ''}{a.city}, {a.province}</span>
                   </span>
                 </Tooltip>
               </CircleMarker>

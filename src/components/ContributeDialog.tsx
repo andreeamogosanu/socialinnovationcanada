@@ -255,6 +255,12 @@ export default function ContributeDialog({ open, onOpenChange, actors, initialKi
             {/* NEW ACTOR */}
             {kind === 'new_actor' && (
               <>
+                <div className="rounded border border-border bg-secondary/30 p-3 text-xs text-muted-foreground space-y-1">
+                  <p className="font-medium text-foreground">Want to be listed so others can find you? Here's what we look for:</p>
+                  <p>• Your work challenges or changes systemic routines, resource flows, or beliefs — not just direct service.</p>
+                  <p>• You operate in Canada and aim for durable, broad social impact.</p>
+                  <p>• You have a public presence (website or page) others can verify.</p>
+                </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs">Name *</Label>
                   <Input value={name} onChange={e => setName(e.target.value)} required />

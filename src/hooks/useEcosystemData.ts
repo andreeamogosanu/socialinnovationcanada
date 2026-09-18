@@ -25,6 +25,9 @@ function mapDbActorToActor(row: Tables<'actors'>): Actor {
     stage: ((row as any).stage as Actor['stage']) ?? undefined,
     keyPeople: (row.key_people as Actor['keyPeople']) ?? [],
     contact: (row.contact as Actor['contact']) ?? {},
+    address: row.address ?? undefined,
+    latitude: row.latitude ?? undefined,
+    longitude: row.longitude ?? undefined,
   };
 }
 

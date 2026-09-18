@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       actors: {
         Row: {
+          address: string | null
           budget_range: string | null
           city: string
           contact: Json
@@ -29,6 +30,8 @@ export type Database = {
           last_url_check_status: number | null
           last_url_checked_at: string | null
           last_verified_at: string | null
+          latitude: number | null
+          longitude: number | null
           name: string
           org_type: Database["public"]["Enums"]["org_type"]
           province: string
@@ -43,6 +46,7 @@ export type Database = {
           url: string | null
         }
         Insert: {
+          address?: string | null
           budget_range?: string | null
           city: string
           contact?: Json
@@ -56,6 +60,8 @@ export type Database = {
           last_url_check_status?: number | null
           last_url_checked_at?: string | null
           last_verified_at?: string | null
+          latitude?: number | null
+          longitude?: number | null
           name: string
           org_type?: Database["public"]["Enums"]["org_type"]
           province: string
@@ -70,6 +76,7 @@ export type Database = {
           url?: string | null
         }
         Update: {
+          address?: string | null
           budget_range?: string | null
           city?: string
           contact?: Json
@@ -83,6 +90,8 @@ export type Database = {
           last_url_check_status?: number | null
           last_url_checked_at?: string | null
           last_verified_at?: string | null
+          latitude?: number | null
+          longitude?: number | null
           name?: string
           org_type?: Database["public"]["Enums"]["org_type"]
           province?: string

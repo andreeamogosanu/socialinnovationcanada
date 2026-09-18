@@ -255,36 +255,26 @@ export default function GuideMeWizard({ open, onOpenChange, actors, onApplyToMap
           </div>
         )}
 
-        {/* Step 4: Collective */}
+        {/* Step 4: Get Listed */}
         {step === 4 && (
           <div className="space-y-4">
             <div className="rounded border border-border p-4 bg-secondary/30">
-              <h4 className="text-sm font-semibold mb-1">Join ReStruct?</h4>
+              <h4 className="text-sm font-semibold mb-1">Run an organization yourself?</h4>
               <p className="text-xs text-muted-foreground">
-                ReStruct is a forming collective of Canadian social innovators sharing tools, peer support and advocacy. Want to express interest?
+                You can ask to be listed on the Canadian social innovation map so others can find you. Every suggestion is reviewed against our inclusion criteria:
               </p>
+              <ul className="text-xs text-muted-foreground mt-2 space-y-1.5 list-none">
+                <li className="flex gap-2"><Check size={12} className="text-primary shrink-0 mt-0.5" /> Your work challenges or changes systemic routines, resource flows, or beliefs — not just direct service.</li>
+                <li className="flex gap-2"><Check size={12} className="text-primary shrink-0 mt-0.5" /> You operate in Canada and aim for durable, broad social impact.</li>
+                <li className="flex gap-2"><Check size={12} className="text-primary shrink-0 mt-0.5" /> You have a public presence (website or page) others can verify.</li>
+              </ul>
             </div>
-            {!signupDone ? (
-              <>
-                <div className="flex gap-2">
-                  <Button variant={a.joinCollective === true ? 'default' : 'outline'} size="sm" onClick={() => setA(p => ({ ...p, joinCollective: true }))}>Yes, sign me up</Button>
-                  <Button variant={a.joinCollective === false ? 'default' : 'outline'} size="sm" onClick={() => setA(p => ({ ...p, joinCollective: false }))}>Skip for now</Button>
-                </div>
-                {a.joinCollective === true && (
-                  <div className="space-y-2 pt-2">
-                    <Input value={signupName} onChange={e => setSignupName(e.target.value)} placeholder="Your name (optional)" maxLength={100} />
-                    <Input type="email" value={signupEmail} onChange={e => setSignupEmail(e.target.value)} placeholder="you@example.com" maxLength={255} />
-                    <Button onClick={submitCollectiveSignup} disabled={signupSubmitting} className="w-full gap-1.5">
-                      <Mail size={14} /> {signupSubmitting ? 'Submitting…' : 'Join the list'}
-                    </Button>
-                  </div>
-                )}
-              </>
-            ) : (
-              <div className="flex items-center gap-2 text-sm text-primary">
-                <Check size={16} /> You're on the list. We'll be in touch.
-              </div>
+            {onSuggestListing && (
+              <Button onClick={() => { onOpenChange(false); onSuggestListing(); }} variant="outline" className="w-full gap-1.5">
+                <MapPin size={14} /> Suggest my organization for the map
+              </Button>
             )}
+            <p className="text-[10px] text-muted-foreground">Not a fit yet? Skip ahead — the map is still yours to explore.</p>
           </div>
         )}
 
