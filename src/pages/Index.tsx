@@ -168,6 +168,7 @@ export default function Index() {
         open={guideOpen}
         onOpenChange={setGuideOpen}
         actors={actors}
+        onSuggestListing={() => { setGuideOpen(false); openContribute('new_actor'); }}
         onApplyToMap={(ids, filters) => {
           setHighlightIds(new Set(ids));
           if (filters.resources.length) setSelectedResources(filters.resources);
