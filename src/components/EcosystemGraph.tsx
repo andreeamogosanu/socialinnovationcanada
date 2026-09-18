@@ -50,6 +50,9 @@ export default function EcosystemGraph({ actors, relationships, selectedSectors,
 
   const filteredActors = actors.filter(a => {
     if (!selectedSectors.includes(a.sector)) return false;
+    // Collapse local community foundations into the national CFC node on the graph;
+    // they still appear individually on the map view.
+    if (a.tags?.includes('community foundation')) return false;
     if (selectedProvince && a.province !== selectedProvince) return false;
     if (hideSunsetted && (a.status === 'inactive' || a.status === 'evolved')) return false;
     if (selectedResources.length > 0) {
