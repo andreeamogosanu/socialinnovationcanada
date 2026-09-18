@@ -8,10 +8,17 @@ const corsHeaders = {
 const GATEWAY_URL = 'https://connector-gateway.lovable.dev/google_maps';
 const PLACEHOLDER = new Set(['national', 'canada', '']);
 
+type Hit = {
+  types?: string[];
+  formatted_address?: string;
+  address_components?: { long_name?: string; short_name?: string; types?: string[] }[];
+  geometry?: { location?: { lat: number; lng: number } };
+};
+
 // Geocode actors to a precise location. Admin-only.
 // Body: { batchSize?: 1-100, ids?: string[], force?: boolean }
 // When ids are supplied those actors are re-geocoded even if they already have a location.
-// Country-level results are never written (they would stack every national org on one dot).
+// Results that are country-level or outside Canada are never written.
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -53,7 +60,7 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ error: error.message }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
   }
 
-  const geocode = async (query: string) => {
+  const geocode = async (query: string): Promise<Hit | null> => {
     const res = await fetch(`${GATEWAY_URL}/maps/api/geocode/json?address=${encodeURIComponent(query)}`, {
       headers: {
         Authorization: `Bearer ${LOVABLE_API_KEY}`,
@@ -65,8 +72,13 @@ Deno.serve(async (req) => {
     return json.results?.[0] ?? null;
   };
 
-  const isCountryLevel = (hit: { types?: string[]; geometry?: { location_type?: string } }) =>
-    (hit.types ?? []).includes('country');
+  const isCountryLevel = (hit: Hit) => (hit.types ?? []).includes('country');
+  const inCanada = (hit: Hit) => {
+    const comps = hit.address_components ?? [];
+    const country = comps.find((c) => (c.types ?? []).includes('country'));
+    return (country?.long_name ?? '') === 'Canada';
+  };
+  const usable = (hit: Hit | null): hit is Hit => !!hit && !isCountryLevel(hit) && inCanada(hit);
 
   const results: { id: string; ok: boolean; resolution?: string; address?: string }[] = [];
 
@@ -83,26 +95,26 @@ Deno.serve(async (req) => {
     })();
 
     let hit = await geocode(primary).catch(() => null);
-    if (hit && isCountryLevel(hit) && domain) {
-      // Country centroid is useless on a map - retry using the organisation's domain
-      const retry = await geocode(`${a.name} ${domain}`).catch(() => null);
-      if (retry && !isCountryLevel(retry)) hit = retry;
+    if (!usable(hit) && domain) {
+      const retry = await geocode(`${a.name} ${domain}, Canada`).catch(() => null);
+      if (usable(retry)) hit = retry;
     }
 
-    if (!hit || isCountryLevel(hit)) {
-      // Leave the actor without a precise location so the map falls back to its region
-      if (body.force && !hit) {
+    if (!usable(hit)) {
+      // No verifiable Canadian location: fall back to the actor's region on the map
+      if (body.force) {
         await admin.from('actors').update({ latitude: null, longitude: null, address: '' }).eq('id', a.id);
       }
-      results.push({ id: a.id, ok: false, resolution: hit ? 'country' : 'none' });
+      results.push({ id: a.id, ok: false, resolution: hit ? 'outside-canada' : 'none' });
       continue;
     }
 
-    const { lat, lng } = hit.geometry.location;
+    const { lat, lng } = hit.geometry!.location;
     const address: string = hit.formatted_address ?? '';
     await admin.from('actors').update({ latitude: lat, longitude: lng, address }).eq('id', a.id);
-    const streetish = (hit.types ?? []).some((t: string) =>
-      t.includes('street_address') || t.includes('premise') || t.includes('route') || t.includes('subpremise') || t.includes('establishment'));
+    const streetish = (hit.types ?? []).some((t) =>
+      t.includes('street_address') || t.includes('premise') || t.includes('route') ||
+      t.includes('subpremise') || t.includes('establishment'));
     results.push({ id: a.id, ok: true, resolution: streetish ? 'street' : 'city', address });
     await new Promise((r) => setTimeout(r, 150));
   }
