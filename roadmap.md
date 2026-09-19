@@ -1,11 +1,13 @@
 # Roadmap
 
 ## In progress
-- Remove ReStruct concept from Guide Me wizard; replace with "Get Listed" step (inclusion criteria + link to Contribute flow)
-- Add inclusion-criteria guidance to ContributeDialog new_actor form
+- Place the 38 national programs with no public head office: research each one's host city, update city/province, then re-run the geocoder for those ids
 
 ## Queued
-- Geocode actors to real street addresses for the Canada map (split across today + tomorrow to spread credits); store lat/lng on actors, fall back to city coords
 - Per-IP throttle for anonymous contributions (awaiting user decision on ad-hoc edge-function limiter)
 - Mississauga community foundation: website dead on all domains tried — needs manual check
-- Fix Guide Me wizard crash at final step; reword as "join the community / add your organization" with inclusion criteria
+
+## Done
+- ReStruct removed from the app; Guide Me now asks "Would you like to join the community?" with inclusion criteria and an "Add my organization to the map" button
+- Inclusion-criteria guidance added to the Contribute dialog's new-organization form
+- Geocoded 362 of 375 active actors to real Canadian addresses; geocoder now rejects any result outside Canada
