@@ -1,11 +1,12 @@
 # Roadmap
 
-## In progress
-- Remove ReStruct concept from Guide Me wizard; replace with "Get Listed" step (inclusion criteria + link to Contribute flow)
-- Add inclusion-criteria guidance to ContributeDialog new_actor form
-
 ## Queued
-- Geocode actors to real street addresses for the Canada map (split across today + tomorrow to spread credits); store lat/lng on actors, fall back to city coords
 - Per-IP throttle for anonymous contributions (awaiting user decision on ad-hoc edge-function limiter)
 - Mississauga community foundation: website dead on all domains tried — needs manual check
-- Fix Guide Me wizard crash at final step; reword as "join the community / add your organization" with inclusion criteria
+- Four entries are run from outside Canada (Cartier Women's Initiative + Global Invest Her — France, eWomenNetwork — Dallas, Women Grow Foundation — Denver/DC). Awaiting decision: remove them, or keep as international programs with Canadian chapters.
+
+## Done
+- ReStruct removed from the app; Guide Me now asks "Would you like to join the community?" with inclusion criteria and an "Add my organization to the map" button
+- Inclusion-criteria guidance added to the Contribute dialog's new-organization form
+- All 375 active actors have a map location: 34 national programs researched to their real host city, then geocoded to street addresses
+- Canada Map verified in the browser: 384 dots render, no page errors, tooltips show street address + city/province
