@@ -7,9 +7,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 
 interface UserMenuProps {
   onSuggest: () => void;
+  extra?: React.ReactNode;
 }
 
-export default function UserMenu({ onSuggest }: UserMenuProps) {
+export default function UserMenu({ onSuggest, extra }: UserMenuProps) {
   const { user, isAdmin, signOut } = useAuth();
   const navigate = useNavigate();
 
@@ -25,6 +26,8 @@ export default function UserMenu({ onSuggest }: UserMenuProps) {
           Help keep this map current — suggest an organization, submit an edit, or report an update.
         </TooltipContent>
       </Tooltip>
+      {extra}
+
 
       {!user ? (
         <Button asChild size="sm" variant="outline" className="h-7 text-xs gap-1.5">
