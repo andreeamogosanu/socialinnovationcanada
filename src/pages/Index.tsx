@@ -1,4 +1,5 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import ShareMenu from '@/components/ShareMenu';
 import { Search, Loader2, Plus, Sparkles, Network, Map as MapIcon } from 'lucide-react';
 import EcosystemGraph from '@/components/EcosystemGraph';
 import CanadaMap from '@/components/CanadaMap';
@@ -69,6 +70,15 @@ export default function Index() {
   const handleNodeClick = useCallback((actor: Actor | null) => {
     setSelectedActor(actor);
   }, []);
+
+  // Deep link: ?actor=<id> opens that organization
+  useEffect(() => {
+    if (!actors.length) return;
+    const id = new URLSearchParams(window.location.search).get('actor');
+    if (!id) return;
+    const match = actors.find(a => a.id === id);
+    if (match) setSelectedActor(match);
+  }, [actors]);
 
   const filteredSearch = search
     ? actors.filter(a => a.name.toLowerCase().includes(search.toLowerCase()))
@@ -161,7 +171,7 @@ export default function Index() {
               <p className="text-muted-foreground">Find funding, networks, and resources tailored to your mission, stage, and community.</p>
             </TooltipContent>
           </Tooltip>
-          <UserMenu onSuggest={handleSuggest} />
+          <UserMenu onSuggest={handleSuggest} extra={<ShareMenu actor={selectedActor} actorCount={actors.length} />} />
         </div>
       </header>
 
