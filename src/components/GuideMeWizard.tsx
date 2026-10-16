@@ -170,6 +170,10 @@ export default function GuideMeWizard({ open, onOpenChange, actors, onApplyToMap
         {/* Step 0: Resources */}
         {step === 0 && (
           <div className="space-y-3">
+            <blockquote className="border-l-2 border-primary pl-3 py-1 text-sm italic text-foreground/90">
+              “A social innovator is anyone who cares enough about a social issue to take responsibility and action in searching for new ways to address it.”
+              <footer className="not-italic text-xs text-muted-foreground mt-1">— Growing Social Innovation Ecosystems (SI Network)</footer>
+            </blockquote>
             <p className="text-sm text-muted-foreground">What kinds of support are you looking for? Select all that apply.</p>
             <div className="grid grid-cols-2 gap-2">
               {RESOURCE_OPTS.map(opt => {
