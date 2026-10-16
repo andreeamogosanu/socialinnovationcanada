@@ -21,7 +21,7 @@ export default function UserMenu({ onSuggest }: UserMenuProps) {
             <Plus size={12} /> Contribute
           </Button>
         </TooltipTrigger>
-        <TooltipContent className="max-w-xs">
+        <TooltipContent className="max-w-xs z-[1000]">
           Help keep this map current — suggest an organization, submit an edit, or report an update.
         </TooltipContent>
       </Tooltip>

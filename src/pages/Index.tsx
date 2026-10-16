@@ -156,7 +156,7 @@ export default function Index() {
                 <Sparkles size={12} /> Guide me
               </Button>
             </TooltipTrigger>
-            <TooltipContent className="max-w-xs">
+            <TooltipContent className="max-w-xs z-[1000]">
               <p className="font-semibold">Personalized navigation for social innovators</p>
               <p className="text-muted-foreground">Find funding, networks, and resources tailored to your mission, stage, and community.</p>
             </TooltipContent>
