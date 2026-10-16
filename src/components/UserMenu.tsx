@@ -3,6 +3,7 @@ import { LogIn, LogOut, Shield, Plus, User as UserIcon } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface UserMenuProps {
   onSuggest: () => void;
@@ -14,9 +15,16 @@ export default function UserMenu({ onSuggest }: UserMenuProps) {
 
   return (
     <div className="flex items-center gap-1.5">
-      <Button onClick={onSuggest} size="sm" variant="secondary" className="h-7 text-xs gap-1.5">
-        <Plus size={12} /> Contribute
-      </Button>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button onClick={onSuggest} size="sm" variant="secondary" className="h-7 text-xs gap-1.5">
+            <Plus size={12} /> Contribute
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent className="max-w-xs">
+          Help keep this map current — suggest an organization, submit an edit, or report an update.
+        </TooltipContent>
+      </Tooltip>
 
       {!user ? (
         <Button asChild size="sm" variant="outline" className="h-7 text-xs gap-1.5">

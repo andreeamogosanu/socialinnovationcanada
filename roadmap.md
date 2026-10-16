@@ -1,13 +1,14 @@
 # Roadmap
 
 ## Queued
-- Rename user-facing “Contribute” language to “Add” so it does not imply fundraising
 - Re-verify organization websites and audit every resource link; flag uncertain results for manual review
 - Per-IP throttle for anonymous contributions (awaiting user decision on ad-hoc edge-function limiter)
 - Mississauga community foundation: website dead on all domains tried — needs manual check
 - Four entries are run from outside Canada (Cartier Women's Initiative + Global Invest Her — France, eWomenNetwork — Dallas, Women Grow Foundation — Denver/DC). Awaiting decision: remove them, or keep as international programs with Canadian chapters.
 
 ## Done
+- Renamed to “Map of the Canadian Social Innovation Ecosystem”; kept “Contribute” with a hover explanation; Guide Me hover + SI Network social-innovator quote
+- Map background swapped to a free keyless dark map (removed “API key required” watermark)
 - ReStruct removed from the app; Guide Me now asks "Would you like to join the community?" with inclusion criteria and an "Add my organization to the map" button
 - Inclusion-criteria guidance added to the Contribute dialog's new-organization form
 - All 375 active actors have a map location: 34 national programs researched to their real host city, then geocoded to street addresses

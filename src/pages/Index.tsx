@@ -11,6 +11,7 @@ import { type Actor, type SectorType, type ResourceType, type TargetAudience, ty
 import { useEcosystemData } from '@/hooks/useEcosystemData';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { toast } from 'sonner';
 
 const ALL_SECTORS: SectorType[] = ['support', 'government', 'funders', 'enterprise', 'academia'];
@@ -99,7 +100,7 @@ export default function Index() {
         <div className="flex items-center gap-3">
           <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
           <h1 className="text-sm font-semibold tracking-tight">
-            Canadian Social Innovation Ecosystem
+            Map of the Canadian Social Innovation Ecosystem
           </h1>
           <span className="font-mono text-[10px] text-muted-foreground ml-1">
             {actors.length} actors
@@ -149,9 +150,17 @@ export default function Index() {
               </div>
             )}
           </div>
-          <Button onClick={() => setGuideOpen(true)} size="sm" variant="outline" className="h-7 text-xs gap-1.5">
-            <Sparkles size={12} /> Guide me
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button onClick={() => setGuideOpen(true)} size="sm" variant="outline" className="h-7 text-xs gap-1.5">
+                <Sparkles size={12} /> Guide me
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent className="max-w-xs">
+              <p className="font-semibold">Personalized navigation for social innovators</p>
+              <p className="text-muted-foreground">Find funding, networks, and resources tailored to your mission, stage, and community.</p>
+            </TooltipContent>
+          </Tooltip>
           <UserMenu onSuggest={handleSuggest} />
         </div>
       </header>
