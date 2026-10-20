@@ -1,4 +1,4 @@
-import { Share2, Link2, Copy, Linkedin, Mail, Smartphone, Cloud } from 'lucide-react';
+import { Share2, Link2, Linkedin, Twitter, Mail, Smartphone, Cloud } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { toast } from 'sonner';
@@ -32,10 +32,12 @@ export default function ShareMenu({ actor, actorCount }: { actor?: Actor | null;
           {actor ? `Share ${actor.name}` : 'Share this map'}
         </DropdownMenuLabel>
         <DropdownMenuItem onClick={() => copy(url, 'Link copied')}><Link2 size={14} /> Copy link</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => copy(blurb, 'Post caption copied — just paste it')}><Copy size={14} /> Copy post caption</DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => { copy(blurb, 'Caption copied — paste it into your LinkedIn post'); open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`); }}>
+        <DropdownMenuItem onClick={() => open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`)}>
           <Linkedin size={14} /> LinkedIn
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(actor ? `Discover ${actor.name} on the ${TITLE}` : `Exploring the ${TITLE}`)}&url=${encodeURIComponent(url)}`)}>
+          <Twitter size={14} /> X / Twitter
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => open(`https://bsky.app/intent/compose?text=${encodeURIComponent(blurb)}`)}>
           <Cloud size={14} /> Bluesky
