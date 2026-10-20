@@ -13,3 +13,6 @@
 - Inclusion-criteria guidance added to the Contribute dialog's new-organization form
 - All 375 active actors have a map location: 34 national programs researched to their real host city, then geocoded to street addresses
 - Canada Map verified in the browser: 384 dots render, no page errors, tooltips show street address + city/province
+- [x] Share: removed copy caption, added X / Twitter
+- [x] Contribute dialog now opens over the Canada map
+- [x] Guests can make any suggestion with email; sign-in requires email verification

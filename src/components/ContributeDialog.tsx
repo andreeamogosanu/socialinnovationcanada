@@ -31,15 +31,15 @@ interface KindMeta {
 const KIND_META: Record<ContributionKind, KindMeta> = {
   broken_link:      { label: 'Report a broken link',     description: 'Quick flag — no sign-in needed.',                              icon: AlertCircle,  requiresAuth: false },
   coverage_gap:     { label: 'Flag a coverage gap',      description: 'Missing community, region, or theme — no sign-in needed.',     icon: FileText,     requiresAuth: false },
-  edit_actor:       { label: 'Suggest an edit',          description: 'Fix a name, description, location, or tags.',                  icon: Pencil,       requiresAuth: true  },
-  new_relationship: { label: 'Suggest a connection',     description: 'Two orgs that fund, partner with, or spun out of each other.', icon: Network,      requiresAuth: true  },
-  new_actor:        { label: 'Add a new organization',   description: 'Suggest an org missing from the map.',                          icon: Plus,         requiresAuth: true  },
-  resource_link:    { label: 'Add a resource link',      description: 'A program, report, or application page for an existing org.',  icon: LinkIcon,     requiresAuth: true  },
-  note:             { label: 'Leave a comment / note',   description: 'Lived-experience context for moderators.',                     icon: MessageCircle,requiresAuth: true  },
+  edit_actor:       { label: 'Suggest an edit',          description: 'Fix a name, description, location, or tags.',                  icon: Pencil,       requiresAuth: false  },
+  new_relationship: { label: 'Suggest a connection',     description: 'Two orgs that fund, partner with, or spun out of each other.', icon: Network,      requiresAuth: false  },
+  new_actor:        { label: 'Add a new organization',   description: 'Suggest an org missing from the map.',                          icon: Plus,         requiresAuth: false  },
+  resource_link:    { label: 'Add a resource link',      description: 'A program, report, or application page for an existing org.',  icon: LinkIcon,     requiresAuth: false  },
+  note:             { label: 'Leave a comment / note',   description: 'Lived-experience context for moderators.',                     icon: MessageCircle,requiresAuth: false  },
 };
 
 const ANON_KINDS: ContributionKind[] = ['broken_link', 'coverage_gap'];
-const AUTH_KINDS: ContributionKind[] = ['edit_actor', 'new_relationship', 'new_actor', 'resource_link', 'note'];
+const GUEST_EMAIL_KINDS: ContributionKind[] = ['edit_actor', 'new_relationship', 'new_actor', 'resource_link', 'note'];
 
 interface Props {
   open: boolean;
@@ -80,6 +80,8 @@ export default function ContributeDialog({ open, onOpenChange, actors, initialKi
 
   // coverage_gap
   const [gapDescription, setGapDescription] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [website2, setWebsite2] = useState(''); // honeypot
 
   useEffect(() => {
     if (open) {
@@ -87,7 +89,7 @@ export default function ContributeDialog({ open, onOpenChange, actors, initialKi
       setTargetActorId(initialActorId ?? '');
       setName(''); setUrl(''); setCity(''); setDescription(''); setNote('');
       setReportedUrl(''); setSourceActorId(''); setRelType('partners_with');
-      setResourceLabel(''); setResourceUrl(''); setGapDescription('');
+      setResourceLabel(''); setResourceUrl(''); setGapDescription(''); setContactEmail(''); setWebsite2('');
     }
   }, [open, initialKind, initialActorId]);
 
@@ -135,6 +137,12 @@ export default function ContributeDialog({ open, onOpenChange, actors, initialKi
       toast.info('Please sign in for this contribution type');
       return;
     }
+    if (website2) { onOpenChange(false); return; } // bot trap
+    const needsEmail = !user && GUEST_EMAIL_KINDS.includes(kind);
+    if (needsEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contactEmail.trim())) {
+      toast.error('Please add an email so we can follow up');
+      return;
+    }
     const built = buildPayload();
     if (!built) {
       toast.error('Please fill in the required fields');
@@ -145,7 +153,7 @@ export default function ContributeDialog({ open, onOpenChange, actors, initialKi
       const { error } = await supabase.from('suggestions').insert({
         kind,
         target_actor_id: built.target,
-        payload: built.payload,
+        payload: needsEmail ? { ...built.payload, contact_email: contactEmail.trim() } : built.payload,
         note: note || null,
         ...(user?.id ? { submitted_by: user.id } : {}),
       } as never);
@@ -213,13 +221,12 @@ export default function ContributeDialog({ open, onOpenChange, actors, initialKi
 
             <div>
               <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-mono mb-1.5">
-                Requires sign-in {!user && <span className="text-amber-400 normal-case tracking-normal">— sign in to contribute</span>}
+                Suggest or update {!user && <span className="normal-case tracking-normal">— no account needed, just your email</span>}
               </p>
               <div className="grid gap-2">
-                {AUTH_KINDS.map(k => {
+                {GUEST_EMAIL_KINDS.map(k => {
                   const meta = KIND_META[k];
                   const Icon = meta.icon;
-                  const locked = !user;
                   return (
                     <button
                       key={k}
@@ -230,7 +237,6 @@ export default function ContributeDialog({ open, onOpenChange, actors, initialKi
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <p className="text-sm font-medium text-foreground">{meta.label}</p>
-                          {locked && <span className="text-[9px] uppercase tracking-wider text-muted-foreground font-mono">sign-in</span>}
                         </div>
                         <p className="text-xs text-muted-foreground mt-0.5">{meta.description}</p>
                       </div>
@@ -406,11 +412,14 @@ export default function ContributeDialog({ open, onOpenChange, actors, initialKi
               </div>
             )}
 
-            {KIND_META[kind].requiresAuth && !user && (
-              <p className="text-[10px] text-amber-400">
-                Sign in required for this contribution type.
-              </p>
+            {!user && GUEST_EMAIL_KINDS.includes(kind) && (
+              <div className="space-y-1.5">
+                <Label className="text-xs">Your email *</Label>
+                <Input type="email" value={contactEmail} onChange={e => setContactEmail(e.target.value)} maxLength={255} required placeholder="So we can follow up — never shown publicly" />
+                <p className="text-[10px] text-muted-foreground">Contributing often? Sign in to track your suggestions and skip this step.</p>
+              </div>
             )}
+            <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" value={website2} onChange={e => setWebsite2(e.target.value)} className="absolute -left-[9999px] h-0 w-0 opacity-0" />
 
             <Button type="submit" disabled={submitting} className="w-full">
               {submitting && <Loader2 className="animate-spin" />} Submit contribution
