@@ -174,12 +174,12 @@ export default function Admin() {
                           {new Date(s.created_at).toLocaleDateString()}
                         </span>
                       </div>
-                      <p className="text-sm font-medium break-words">{p.name || p.label || actors.find(a => a.id === s.target_actor_id)?.name || s.kind.replaceAll('_', ' ')}</p>
+                      <p className="text-sm font-medium break-words">{p.name || p.label || actors.find(a => a.id === s.target_actor_id)?.name || s.kind.replace(/_/g, ' ')}</p>
                       <p className="text-xs text-muted-foreground whitespace-pre-wrap break-words">{p.description}</p>
                       <p className="text-[10px] text-muted-foreground">{s.submitted_by ? 'Signed-in contributor' : 'Guest contribution'}</p>
                       {Object.entries(s.payload).filter(([key]) => !['name', 'description', 'url'].includes(key)).map(([key, value]) => (
                         <p key={key} className="mt-1 text-xs break-words whitespace-pre-wrap">
-                          <span className="text-muted-foreground">{key.replaceAll('_', ' ')}: </span>
+                          <span className="text-muted-foreground">{key.replace(/_/g, ' ')}: </span>
                           {typeof value === 'string' ? actors.find(a => a.id === value)?.name ?? value : JSON.stringify(value)}
                         </p>
                       ))}

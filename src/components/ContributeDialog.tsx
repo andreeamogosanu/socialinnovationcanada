@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Loader2, Plus, Pencil, LinkIcon, Network, FileText, AlertCircle, MessageCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import type { Json } from '@/integrations/supabase/types';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -101,7 +102,7 @@ export default function ContributeDialog({ open, onOpenChange, actors, initialKi
     }
   }, [kind, targetActorId, actors]);
 
-  const buildPayload = (): { payload: Record<string, unknown>; target: string | null } | null => {
+  const buildPayload = (): { payload: Record<string, Json | undefined>; target: string | null } | null => {
     switch (kind) {
       case 'new_actor':
         if (!name || !city || !description) return null;
