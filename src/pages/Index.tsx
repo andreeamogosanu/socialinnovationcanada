@@ -10,7 +10,6 @@ import ContributeDialog, { type ContributionKind } from '@/components/Contribute
 import GuideMeWizard from '@/components/GuideMeWizard';
 import { type Actor, type SectorType, type ResourceType, type TargetAudience, type VentureStage, type Province, SECTOR_META } from '@/data/ecosystem';
 import { useEcosystemData } from '@/hooks/useEcosystemData';
-import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { toast } from 'sonner';
@@ -19,7 +18,6 @@ const ALL_SECTORS: SectorType[] = ['support', 'government', 'funders', 'enterpri
 
 export default function Index() {
   const { actors, relationships, isLoading, error } = useEcosystemData();
-  const { user } = useAuth();
   const [selectedSectors, setSelectedSectors] = useState<SectorType[]>([...ALL_SECTORS]);
   const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
   const [selectedActor, setSelectedActor] = useState<Actor | null>(null);
@@ -36,16 +34,10 @@ export default function Index() {
   const [viewMode, setViewMode] = useState<'graph' | 'map'>('graph');
 
   const openContribute = useCallback((kind?: ContributionKind, actorId?: string | null) => {
-    // Anonymous-allowed kinds skip the auth check
-    const anonKinds: ContributionKind[] = ['broken_link', 'coverage_gap', 'note'];
-    if (kind && !anonKinds.includes(kind) && !user) {
-      toast.info('Please sign in for this contribution type');
-      return;
-    }
     setContribKind(kind);
     setContribActorId(actorId ?? null);
     setSuggestOpen(true);
-  }, [user]);
+  }, []);
 
   const handleSuggest = useCallback(() => {
     openContribute();

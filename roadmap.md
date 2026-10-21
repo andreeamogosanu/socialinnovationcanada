@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Queued
+- Fix guest contribution entry points and verify submissions in the admin review queue
 - Re-verify organization websites and audit every resource link; flag uncertain results for manual review
 - Per-IP throttle for anonymous contributions (awaiting user decision on ad-hoc edge-function limiter)
 - Mississauga community foundation: website dead on all domains tried — needs manual check

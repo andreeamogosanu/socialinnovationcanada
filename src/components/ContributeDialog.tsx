@@ -131,7 +131,7 @@ export default function ContributeDialog({ open, onOpenChange, actors, initialKi
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!kind) return;
+    if (!kind || submitting) return;
     const meta = KIND_META[kind];
     if (meta.requiresAuth && !user) {
       toast.info('Please sign in for this contribution type');
@@ -155,13 +155,15 @@ export default function ContributeDialog({ open, onOpenChange, actors, initialKi
         target_actor_id: built.target,
         payload: needsEmail ? { ...built.payload, contact_email: contactEmail.trim() } : built.payload,
         note: note || null,
-        ...(user?.id ? { submitted_by: user.id } : {}),
-      } as never);
+        submitted_by: user?.id ?? null,
+        status: 'pending',
+      });
       if (error) throw error;
       toast.success('Thanks — your contribution is in the review queue.');
       onOpenChange(false);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Submission failed';
+      const message = err && typeof err === 'object' && 'message' in err
+        ? String(err.message) : 'Submission failed — please try again';
       toast.error(message);
     } finally {
       setSubmitting(false);
