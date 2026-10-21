@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Loader2, Check, X, ArrowLeft, Trash2, Pencil } from 'lucide-react';
+import { Loader2, Check, X, ArrowLeft, Trash2, Pencil, RefreshCw } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
@@ -16,7 +16,7 @@ import { SECTOR_META, PROVINCE_LABELS, type SectorType, type Province } from '@/
 
 interface SuggestionRow {
   id: string;
-  submitted_by: string;
+  submitted_by: string | null;
   kind: string;
   target_actor_id: string | null;
   payload: Record<string, unknown>;
@@ -43,6 +43,7 @@ export default function Admin() {
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<ActorRow | null>(null);
   const [creating, setCreating] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!authLoading && (!user || !isAdmin)) {
@@ -52,12 +53,14 @@ export default function Admin() {
 
   const refresh = async () => {
     setLoading(true);
+    setLoadError(null);
     const [s, a] = await Promise.all([
       supabase.from('suggestions').select('*').order('created_at', { ascending: false }),
       supabase.from('actors').select('id, name, sector, province, city, description, url').order('name'),
     ]);
     if (s.data) setSuggestions(s.data as SuggestionRow[]);
     if (a.data) setActors(a.data as ActorRow[]);
+    if (s.error || a.error) setLoadError(s.error?.message ?? a.error?.message ?? 'Could not load the review queue');
     setLoading(false);
   };
 
@@ -66,6 +69,7 @@ export default function Admin() {
   }, [user, isAdmin]);
 
   const approveSuggestion = async (s: SuggestionRow) => {
+    if (!user || !isAdmin) return;
     try {
       if (s.kind === 'new_actor') {
         const p = s.payload as Record<string, string>;
@@ -83,7 +87,7 @@ export default function Admin() {
       }
       const { error } = await supabase
         .from('suggestions')
-        .update({ status: 'approved', reviewed_by: user!.id, reviewed_at: new Date().toISOString() })
+        .update({ status: 'approved', reviewed_by: user.id, reviewed_at: new Date().toISOString() })
         .eq('id', s.id);
       if (error) throw error;
       toast.success('Suggestion approved');
@@ -94,9 +98,10 @@ export default function Admin() {
   };
 
   const rejectSuggestion = async (s: SuggestionRow) => {
+    if (!user || !isAdmin) return;
     const { error } = await supabase
       .from('suggestions')
-      .update({ status: 'rejected', reviewed_by: user!.id, reviewed_at: new Date().toISOString() })
+      .update({ status: 'rejected', reviewed_by: user.id, reviewed_at: new Date().toISOString() })
       .eq('id', s.id);
     if (error) toast.error(error.message);
     else { toast.success('Suggestion rejected'); refresh(); }
@@ -131,6 +136,9 @@ export default function Admin() {
             {pending.length} pending · {actors.length} orgs
           </span>
         </div>
+        <Button size="sm" variant="outline" onClick={refresh} disabled={loading}>
+          <RefreshCw size={14} /> Refresh queue
+        </Button>
       </header>
 
       <main className="max-w-5xl mx-auto p-5">
@@ -144,7 +152,8 @@ export default function Admin() {
 
           <TabsContent value="suggestions" className="mt-4 space-y-2">
             {loading && <Loader2 className="animate-spin text-muted-foreground" size={16} />}
-            {!loading && suggestions.length === 0 && (
+            {loadError && <p role="alert" className="text-xs text-destructive">{loadError}</p>}
+            {!loading && !loadError && suggestions.length === 0 && (
               <p className="text-xs text-muted-foreground">No suggestions yet.</p>
             )}
             {suggestions.map(s => {
@@ -165,9 +174,16 @@ export default function Admin() {
                           {new Date(s.created_at).toLocaleDateString()}
                         </span>
                       </div>
-                      <p className="text-sm font-medium truncate">{p.name}</p>
-                      <p className="text-xs text-muted-foreground line-clamp-2">{p.description}</p>
-                      {p.url && (
+                      <p className="text-sm font-medium break-words">{p.name || p.label || actors.find(a => a.id === s.target_actor_id)?.name || s.kind.replaceAll('_', ' ')}</p>
+                      <p className="text-xs text-muted-foreground whitespace-pre-wrap break-words">{p.description}</p>
+                      <p className="text-[10px] text-muted-foreground">{s.submitted_by ? 'Signed-in contributor' : 'Guest contribution'}</p>
+                      {Object.entries(s.payload).filter(([key]) => !['name', 'description', 'url'].includes(key)).map(([key, value]) => (
+                        <p key={key} className="mt-1 text-xs break-words whitespace-pre-wrap">
+                          <span className="text-muted-foreground">{key.replaceAll('_', ' ')}: </span>
+                          {typeof value === 'string' ? actors.find(a => a.id === value)?.name ?? value : JSON.stringify(value)}
+                        </p>
+                      ))}
+                      {p.url && /^https?:\/\//i.test(p.url) && (
                         <a href={p.url} target="_blank" rel="noreferrer" className="text-[10px] text-primary hover:underline">
                           {p.url}
                         </a>
