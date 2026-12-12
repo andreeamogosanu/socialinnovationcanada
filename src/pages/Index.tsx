@@ -276,6 +276,33 @@ export default function Index() {
           </aside>
         )}
       </div>
+
+      {/* Footer: licences */}
+      <footer className="shrink-0 flex items-center justify-center gap-2 px-5 py-1.5 border-t border-border bg-card/60 text-[10px] text-muted-foreground">
+        <span>
+          Map data licensed{' '}
+          <a
+            href="https://creativecommons.org/licenses/by/4.0/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-foreground"
+          >
+            CC BY 4.0
+          </a>
+        </span>
+        <span aria-hidden="true">·</span>
+        <span>
+          Code:{' '}
+          <a
+            href="https://github.com/andreeamogosanu/socialinnovationcanada"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-foreground"
+          >
+            AGPL-3.0 on GitHub
+          </a>
+        </span>
+      </footer>
     </div>
   );
 }
