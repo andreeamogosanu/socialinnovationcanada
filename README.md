@@ -25,4 +25,4 @@ React, TypeScript, Vite, Tailwind and Supabase, built with AI tools (Lovable, Cl
 
 ## Contact
 
-Andreea Mogoșanu, founder, āVā Collective.
+Andreea Mogoșanu, founder, āVā Collective: andreea.mogosanu@proton.me
