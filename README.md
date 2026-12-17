@@ -19,6 +19,10 @@ This map is the first layer of **āVā Collective**, member-owned infrastructure
 - **Code:** GNU Affero General Public License v3.0 (see `LICENSE`).
 - **Data and content:** Creative Commons Attribution 4.0 International (CC BY 4.0).
 
+## Data sources
+
+181 organization records come from the [Women Entrepreneurship Knowledge Hub (WEKH)](https://wekh.ca) list, shared through research at Ivey Business School.
+
 ## Built with
 
 React, TypeScript, Vite, Tailwind and Supabase, built with AI tools (Lovable, Claude).

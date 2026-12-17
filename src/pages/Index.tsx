@@ -292,6 +292,18 @@ export default function Index() {
         </span>
         <span aria-hidden="true">·</span>
         <span>
+          Includes data from{' '}
+          <a
+            href="https://wekh.ca"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-foreground"
+          >
+            WEKH
+          </a>
+        </span>
+        <span aria-hidden="true">·</span>
+        <span>
           Code:{' '}
           <a
             href="https://github.com/andreeamogosanu/socialinnovationcanada"
