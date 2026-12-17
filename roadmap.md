@@ -1,12 +1,14 @@
 # Roadmap
 
 ## Queued
+- Confirm precise map locations for the seven new actors: verified mailing addresses are recorded where available; do not treat city/region fallback dots as offices. WEAll Canada, Turtle Island Institute and Alliance for a Liveable Ontario need current office/location confirmation; Turtle Island Institute's official site failed a direct TLS check
 - Re-verify organization websites and audit every resource link; flag uncertain results for manual review
 - Per-IP throttle for anonymous contributions (awaiting user decision on ad-hoc edge-function limiter)
 - Mississauga community foundation: website dead on all domains tried — needs manual check
 - Four entries are run from outside Canada (Cartier Women's Initiative + Global Invest Her — France, eWomenNetwork — Dallas, Women Grow Foundation — Denver/DC). Awaiting decision: remove them, or keep as international programs with Canadian chapters.
 
 ## Done
+- Added WEAll Canada, David Suzuki Foundation, Turtle Island Institute, Canadian CED Network, Alliance for a Liveable Ontario, The Somerset Foundation, and United Way Centraide Canada; all seven public profiles verified in the browser. Added evidenced DSF incubation and McConnell funding connections; excluded Anielski and Young Soaring Eagle Consulting. Somerset funding is explicitly invitation-only.
 - Added JA Canada, Shad Canada, and Invest Ottawa (Ontario/Canada-wide youth business and business-assistance examples for the 211 taxonomy review)
 - Guest entry-point gating removed; all seven guest contribution types verified in the signed-in admin queue, test entries removed; restored authenticated role-check permission and added complete review details/error feedback
 - Renamed to “Map of the Canadian Social Innovation Ecosystem”; kept “Contribute” with a hover explanation; Guide Me hover + SI Network social-innovator quote
